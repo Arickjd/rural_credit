@@ -1,0 +1,25 @@
+# Arquivos internos / referência de escopo (não versionar)
+GITIGNORE/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dados brutos locais e segredos
+.env
+*.secrets
+credentials*.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
