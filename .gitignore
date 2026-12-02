@@ -5,6 +5,7 @@ GITIGNORE/
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
 .venv/
 venv/
 env/
@@ -16,6 +17,8 @@ env/
 .ipynb_checkpoints/
 
 # Dados brutos locais e segredos
+data/raw/
+data/interim/
 .env
 *.secrets
 credentials*.json
