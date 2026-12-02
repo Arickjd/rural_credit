@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Identidade oficial Impacta Finanças Sustentáveis */
+  --color-forest: #122517;
+  --color-forest-mid: #1a3522;
+  --color-forest-soft: #264d33;
+  --color-teal: #3ab4a0;
+  --color-teal-deep: #237f70;
+  --color-teal-soft: #e6f5f2;
+  --color-terracotta: #c84b31;
+  --color-amber: #d9822b;
+
+  /* Superfícies & Neutros */
+  --color-canvas: #f6f9f7;
+  --color-surface: #ffffff;
+  --color-subtle: #edf3ef;
+  --color-border: #dce6df;
+  --color-ink: #122517;
+  --color-ink-muted: #4b6154;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes subtlePulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.picd-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: subtlePulse 3.8s ease-in-out infinite;
+}
