@@ -5,16 +5,21 @@ GITIGNORE/
 __pycache__/
 *.py[cod]
 *$py.class
-*.egg-info/
 .venv/
 venv/
 env/
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Frontend (Node / Vite)
+front/node_modules/
+front/dist/
+front/.vite/
 
 # Dados brutos locais e segredos
 data/raw/
