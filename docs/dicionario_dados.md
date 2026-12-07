@@ -1,10 +1,7 @@
-# Dicionário de Dados e Resumo Estatístico (`data/`)
+# Dicionário
 
 Documentação técnica e estatísticas descritivas (`describe`) de todos os arquivos `.parquet`
 
-> **Escopo atual:** bases territoriais (IBGE), desmatamento (PRODES/INPE) e estatística bancária por agência (ESTBAN/BCB). Este documento é atualizado incrementalmente conforme novas fontes (SICOR, MDCR e base analítica final em `data/processed/`) forem incorporadas.
-
----
 
 ## Visão Geral das Bases
 
@@ -12,7 +9,11 @@ Documentação técnica e estatísticas descritivas (`describe`) de todos os arq
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | `data/raw/municipios.parquet` | Raw | 0,10 MB | 5.571 × 4 | `id_municipio` | Cadastro atual (Brasil; 773 na Amazônia Legal) | IBGE via Base dos Dados (`sql/01_mun_amazonia_legal.sql`) |
 | `data/raw/prodes_desmatamento.parquet` | Raw | 0,60 MB | 71.896 × 9 | `id_municipio × bioma × ano` | 2013–2023 (11 anos; 5.570 municípios; 6 biomas) | INPE/PRODES via Base dos Dados (`sql/02_mun_desmatamento.sql`) |
-| `data/interim/estban_agencia_2013_2023.parquet` | Interim | 51,17 MB | 2.687.575 × 18 | `data_base × id_municipio × cnpj × agencia` | 2013/01–2023/12 (131 meses*; 3.722 municípios) | BCB/ESTBAN (`src/extract/bcb.py` → `src/transform/estban.py`) |
+| `data/interim/estban_agencia_2013_2023.parquet` | Interim | 51,17 MB | 2.687.575 × 18 | `data(mes) × id_municipio × cnpj × agencia` | 2013/01–2023/12 (131 meses*; 3.722 municípios) | BCB/ESTBAN (`src/extract/bcb.py` → `src/transform/estban.py`) |
+| `data/marts/prodes_amazonia_legal_municipal.parquet` | Mart | 0,36 MB | 8.492 × 19 | `id_municipio × ano` | 2013–2023 (772 mun. da Amazônia Legal; incremento 2014–2023) | `src/transform/prodes.py` (painel + Fact Sheet) |
+| `data/marts/prodes_amazonia_legal_anual.parquet` | Mart | 0,01 MB | 11 × 10 | `ano` | 2013–2023 (série agregada Amazônia Legal + abertura por bioma) | `src/transform/prodes.py` (painel + Fact Sheet) |
+| `data/marts/estban_amazonia_legal_municipal.parquet` | Mart | 0,40 MB | 8.492 × 23 | `id_municipio × ano` | 2013–2023 (fechamento dez.; 772 mun. AL + flags exposição PRODES) | `src/transform/estban_marts.py` (painel + Fact Sheet) |
+| `data/marts/estban_amazonia_legal_instituicoes.parquet` | Mart | 0,02 MB | 114 × 13 | `ano × cnpj` | 2013–2023 (12 bancos com saldo rural na AL; públicos/privados + exposição) | `src/transform/estban_marts.py` (painel + Fact Sheet) |
 
 *\*O arquivo bruto `202307_ESTBAN_AG.csv` veio sem registros de dados no portal do BCB (ver alertas na Seção 3).*
 
@@ -22,34 +23,16 @@ Documentação técnica e estatísticas descritivas (`describe`) de todos os arq
 
 Diretório oficial de municípios brasileiros com identificação de pertencimento à **Amazônia Legal**.
 
-### Dicionário de Variáveis
+| Coluna | Tipo | Únicos  | Descrição |
+| :--- | :--- | :---:  | :--- |
+| `id_municipio` | `object` (str)  | 5.571 | Código IBGE do município (7 dígitos). (PK) |
+| `nome` | `object` (str)  | 5.298| Nome oficial do município (há homônimos entre UFs, ex.: `São Domingos` aparece 5 vezes). |
+| `sigla_uf` | `object` (str)  | 27  | (26 estados + DF) |
+| `amazonia_legal` | `Int64`  | 2 | Indicador binário: `1` = município pertencente à Amazônia Legal (773); `0` = demais (4.798). |
 
-| Coluna | Tipo | Nulos (%) | Únicos | Exemplo | Descrição |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `id_municipio` | `object` (str) | 0 (0,0%) | 5.571 | `5101837` | Código IBGE do município (7 dígitos). Chave primária. |
-| `nome` | `object` (str) | 0 (0,0%) | 5.298 | `Boa Esperança do Norte` | Nome oficial do município (há homônimos entre UFs, ex.: `São Domingos` aparece 5 vezes). |
-| `sigla_uf` | `object` (str) | 0 (0,0%) | 27 | `MT` | Sigla da Unidade da Federação (26 estados + DF). |
-| `amazonia_legal` | `Int64` | 0 (0,0%) | 2 | `1` | Indicador binário: `1` = município pertencente à Amazônia Legal (773); `0` = demais municípios (4.798). |
-
-### Resumo Estatístico (`describe`)
-
-**Numéricas:**
-
-| Variável | count | mean | std | min | 25% | 50% | 75% | max |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `amazonia_legal` | 5.571 | 0,14 | 0,35 | 0 | 0 | 0 | 0 | 1 |
-
-**Categóricas / Texto:**
-
-| Variável | count | unique | top | freq |
-| :--- | :---: | :---: | :--- | :---: |
-| `id_municipio` | 5.571 | 5.571 | `5101837` | 1 |
-| `nome` | 5.571 | 5.298 | `São Domingos` | 5 |
-| `sigla_uf` | 5.571 | 27 | `MG` | 853 |
 
 ### Notas de Qualidade e Recorte
 * **Distribuição dos 773 municípios da Amazônia Legal por UF:** `MA` (181), `PA` (144), `MT` (142), `TO` (139), `AM` (62), `RO` (52), `AC` (22), `AP` (16), `RR` (15).
-* **Diferença de 1 município frente ao PRODES:** a base atual do IBGE já inclui **Boa Esperança do Norte (`5101837`, MT)**, elevando o total de 5.570 para 5.571 municípios (e de 772 para 773 na Amazônia Legal). Esse município não constava na malha histórica do PRODES 2013–2023.
 
 ---
 
@@ -59,17 +42,17 @@ Série anual de uso e cobertura da terra e desmatamento por município e bioma (
 
 ### Dicionário de Variáveis
 
-| Coluna | Tipo | Nulos (%) | Únicos | Exemplo | Descrição |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| `ano` | `Int64` | 0 (0,0%) | 11 | `2014` | Ano PRODES (ciclo de 1º de agosto do ano anterior a 31 de julho do ano de referência), de 2013 a 2023. |
-| `id_municipio` | `object` (str) | 0 (0,0%) | 5.570 | `5102504` | Código IBGE do município (7 dígitos). |
-| `id_municipio_nome` | `object` (str) | 0 (0,0%) | 5.297 | `Cáceres` | Nome do município associado via diretório IBGE. |
-| `bioma` | `object` (str) | 0 (0,0%) | 6 | `Pantanal` | Bioma monitorado: `Mata Atlântica` (33.913), `Cerrado` (15.763), `Caatinga` (13.299), `Amazônia` (6.149), `Pampa` (2.530), `Pantanal` (242). |
-| `area_total` | `float64` | 0 (0,0%) | 6.534 | `17.422,29` | Área total (km²) da fração do município dentro daquele bioma. |
-| `desmatado` | `float64` | 0 (0,0%) | 14.935 | `3.294,70` | **Área desmatada acumulada (estoque, em km²)** até o ano de referência. |
-| `vegetacao_natural` | `float64` | 0 (0,0%) | 14.977 | `12.446,60` | Área remanescente de vegetação natural (km²). |
-| `nao_vegetacao_natural` | `float64` | 0 (0,0%) | 379 | `0,40` | Áreas que originalmente não possuem vegetação florestal/nativa (km²). |
-| `hidrografia` | `float64` | 0 (0,0%) | 633 | `1.680,60` | Área coberta por corpos d'água (km²). |
+| Coluna | Tipo| Únicos | Exemplo | Descrição |
+| :-- | :--- | :---: | :--- | :--- |
+| `ano` | `Int64` | 11 | `2014` | Ano PRODES (ciclo de 1º de agosto do ano anterior a 31 de julho do ano de referência), de 2013 a 2023. |
+| `id_municipio` | `object` (str) | 5.570 | `5102504` | Código IBGE do município (7 dígitos). |
+| `id_municipio_nome` | `object` (str) | 5.297 | `Cáceres` | Nome do município associado via diretório IBGE. |
+| `bioma` | `object` (str) | 6 | `Pantanal` | Bioma monitorado: `Mata Atlântica` (33.913), `Cerrado` (15.763), `Caatinga` (13.299), `Amazônia` (6.149), `Pampa` (2.530), `Pantanal` (242). |
+| `area_total` | `float64` | 6.534 | `17.422,29` | Área total (km²) da fração do município dentro daquele bioma. |
+| `desmatado` | `float64` | 14.935 | `3.294,70` | **Área desmatada acumulada (estoque, em km²)** até o ano de referência. |
+| `vegetacao_natural` | `float64` | 14.977 | `12.446,60` | Área remanescente de vegetação natural (km²). |
+| `nao_vegetacao_natural` | `float64` | 379 | `0,40` | Áreas que originalmente não possuem vegetação florestal/nativa (km²). |
+| `hidrografia` | `float64` | 633 | `1.680,60` | Área coberta por corpos d'água (km²). |
 
 ### Resumo Estatístico (`describe`)
 
@@ -77,20 +60,12 @@ Série anual de uso e cobertura da terra e desmatamento por município e bioma (
 
 | Variável | count | mean | std | min | 25% | 50% | 75% | max |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `ano` | 71.896 | 2.018,00 | 3,16 | 2.013,00 | 2.015,00 | 2.018,00 | 2.021,00 | 2.023,00 |
 | `area_total` | 71.896 | 1.299,79 | 5.160,32 | 0,00 | 155,99 | 336,27 | 849,36 | 159.482,27 |
 | `desmatado` | 71.896 | 456,03 | 820,95 | 0,00 | 97,30 | 206,60 | 456,50 | 21.299,10 |
 | `vegetacao_natural` | 71.896 | 778,99 | 4.528,80 | -17,20 | 23,70 | 78,35 | 318,40 | 146.479,80 |
 | `nao_vegetacao_natural` | 71.896 | 43,36 | 439,73 | 0,00 | 0,00 | 0,00 | 0,00 | 16.957,50 |
 | `hidrografia` | 71.896 | 21,41 | 154,97 | 0,00 | 0,00 | 0,10 | 3,00 | 4.500,20 |
 
-**Categóricas / Texto:**
-
-| Variável | count | unique | top | freq |
-| :--- | :---: | :---: | :--- | :---: |
-| `id_municipio` | 71.896 | 5.570 | `2924702` | 33 |
-| `id_municipio_nome` | 71.896 | 5.297 | `São Domingos` | 66 |
-| `bioma` | 71.896 | 6 | `Mata Atlântica` | 33.913 |
 
 ### Notas de Qualidade e Transformação Obrigatória
 * **Estoque vs. Fluxo (`desmatado` é acumulado!):** auditoria em Altamira (`1500602`, bioma Amazônia) confirma que `desmatado` cresce cumulativamente (`9.142,2 km²` em 2018 → `12.224,2 km²` em 2023). Para obter o **incremento anual (fluxo)** exigido pela definição de "desmatamento recente", é obrigatório calcular a primeira diferença `desmatado(t) - desmatado(t-1)`. Com o recorte atual começando em `2013`, o incremento de `2013` (e janelas móveis de 2–3 anos em `2013–2014`) exigirá retroceder `ano_inicio` em `src/extract/run.py` (ex.: `2010` ou `2012`).
