@@ -1,124 +1,140 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
+import { useCallback, useEffect, useRef, useState } from "react"
 
-import { AppLayout } from "@/components/layout/AppLayout"
-import { HomePage } from "@/pages/HomePage"
-import { ModulePlaceholderPage } from "@/pages/ModulePlaceholderPage"
+import { BlockConhecimento } from "@/components/BlockConhecimento"
+import { BlockDadosApi } from "@/components/BlockDadosApi"
+import { BlockHero } from "@/components/BlockHero"
+import { GuideModal } from "@/components/GuideModal"
+import { PlatformView } from "@/components/PlatformView"
+import { SpatialNavigator, type SectionId } from "@/components/SpatialNavigator"
+import { cn } from "@/lib/utils"
+
+type HorizontalView = "landing" | "platform"
 
 export function App() {
+  const [view, setView] = useState<HorizontalView>("landing")
+  const [activeSection, setActiveSection] = useState<SectionId>("inicio")
+  const [guideOpen, setGuideOpen] = useState(false)
+
+  const verticalContainerRef = useRef<HTMLDivElement | null>(null)
+
+  const navigateToSection = useCallback((sectionId: SectionId) => {
+    setView("landing")
+    // Aguarda um frame caso venha da vista horizontal da plataforma
+    window.requestAnimationFrame(() => {
+      const container = verticalContainerRef.current
+      if (!container) return
+      const target = container.querySelector<HTMLElement>(`#${sectionId}`)
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+    })
+  }, [])
+
+  // Observa qual bloco vertical está ativo dentro do container rolável
+  useEffect(() => {
+    const container = verticalContainerRef.current
+    if (!container) return
+
+    const sections = Array.from(
+      container.querySelectorAll<HTMLElement>("section[id]")
+    )
+    if (sections.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id as SectionId)
+        }
+      },
+      {
+        root: container,
+        threshold: [0.35, 0.6],
+      }
+    )
+
+    sections.forEach((sec) => observer.observe(sec))
+    return () => observer.disconnect()
+  }, [])
+
+  // Atalhos discretos de teclado (ESC / setas horizontais)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (guideOpen) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return
+
+      if ((e.key === "Escape" || e.key === "ArrowLeft") && view === "platform") {
+        setView("landing")
+      } else if (e.key === "ArrowRight" && view === "landing" && activeSection === "inicio") {
+        setView("platform")
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [view, activeSection, guideOpen])
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<AppLayout />}>
-          <Route index element={<HomePage />} />
-          <Route
-            path="panorama"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Módulo Analítico · Em Integração"
-                title="Panorama & Evolução Temporal (2013–2023)"
-                description="Painel histórico da parcela do crédito rural contratada em municípios com desmatamento recente na Amazônia Legal."
-                plannedFeatures={[
-                  "Série anual 2013–2023 em valores reais (IPCA) e número de contratos",
-                  "Marcos regulatórios anotados (CAR 2019, Res. BCB 140/2021, Res. CMN 5.081/2023)",
-                  "Comparativo por UF e fluxo anual de corte raso PRODES/INPE",
-                ]}
-              />
-            }
+    <div className="relative h-dvh w-screen overflow-hidden bg-paper text-forest">
+      {/* Plano 2D: faixa horizontal de 200% (Esquerda: Blocos Verticais | Direita: Plataforma) */}
+      <div
+        className={cn(
+          "flex h-full w-[200%] transition-transform duration-500 ease-editorial",
+          view === "platform" ? "-translate-x-1/2" : "translate-x-0"
+        )}
+      >
+        {/* EIXO VERTICAL — Landing (Bloco 1) + Blocos 2 e 3 */}
+        <div
+          ref={verticalContainerRef}
+          aria-hidden={view === "platform"}
+          className="editorial-scroll relative h-full w-1/2 overflow-y-auto overflow-x-hidden scroll-smooth lg:snap-y lg:snap-mandatory"
+        >
+          <BlockHero
+            isVisible={view === "landing" && activeSection === "inicio"}
+            onOpenPlatform={() => setView("platform")}
+            onNavigateSection={navigateToSection}
+            onOpenGuide={() => setGuideOpen(true)}
           />
-          <Route
-            path="mapa"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Hub Geoespacial · Em Integração"
-                title="Mapa Interativo & Seleção Espacial"
-                description="Exploração territorial interativa com seleção livre de municípios ou regiões diretamente sobre o mapa da Amazônia Legal."
-                plannedFeatures={[
-                  "Camadas coropléticas municipais (volume exposto, % exposto e taxa PRODES)",
-                  "Seleção espacial de área pelo usuário com recálculo imediato de indicadores",
-                  "Curva de concentração territorial (Pareto) e ranking dos municípios críticos",
-                ]}
-              />
-            }
+
+          <BlockDadosApi
+            onOpenPlatform={() => setView("platform")}
+            onNavigateNext={() => navigateToSection("conhecimento")}
           />
-          <Route
-            path="perfil-credito"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Dimensões & Auditoria · Em Integração"
-                title="Perfil do Crédito & Cobertura SICOR × MDCR"
-                description="Desagregação do crédito rural exposto por finalidade, porte do produtor e tipo de instituição financeira, com auditoria de cobertura do SNCR."
-                plannedFeatures={[
-                  "Abertura por finalidade (custeio, investimento, comercialização, industrialização)",
-                  "Abertura por porte (Pronaf, Pronamp, Grandes/Demais) e tipo de banco",
-                  "Auditoria SICOR localizado vs. MDCR total (visibilidade sobre recursos livres/LCAs)",
-                ]}
-              />
-            }
+
+          <BlockConhecimento
+            onBackToTop={() => navigateToSection("inicio")}
+            onOpenGuide={() => setGuideOpen(true)}
           />
-          <Route
-            path="sensibilidade-cpi"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Rigor Metodológico · Em Integração"
-                title="Sensibilidade & Confronto com a CPI/PUC-Rio"
-                description="Análise de sensibilidade entre definições alternativas de desmatamento recente e reconciliação quantitativa com a referência de 36% da CPI."
-                plannedFeatures={[
-                  "Comparação simultânea: limiar absoluto (km²), relativo (% área) e janela 1 vs. 3 anos",
-                  "Recorte comparável 2020–2023 frente aos 36% (imóvel 2009–2023), 17% (2020–2023) e 7% (gleba)",
-                  "Tabela de decomposição das 5 diferenças estruturais entre abordagens",
-                ]}
-              />
-            }
+        </div>
+
+        {/* EIXO HORIZONTAL (Direita →) — Bloco Lateral: Plataforma Interativa */}
+        <div
+          aria-hidden={view === "landing"}
+          className="h-full w-1/2 shrink-0 overflow-hidden border-l border-rule"
+        >
+          <PlatformView
+            isActive={view === "platform"}
+            onBackHome={() => setView("landing")}
+            onOpenGuide={() => setGuideOpen(true)}
           />
-          <Route
-            path="guia"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Publicação · Guia da Plataforma"
-                title="Guia Metodológico e de Navegação da PICD"
-                description="Documentação interativa de apoio ao usuário com explicação das bases, siglas, calendários, regras de exposição e leitura dos painéis."
-                plannedFeatures={[
-                  "Roteiro passo a passo de uso dos módulos e da seleção espacial",
-                  "Glossário completo de siglas (SICOR, MDCR, PRODES, CAR, ASV, PRSAC, CMN)",
-                  "Dicionário de dados completo da base analítica e link para download em PDF",
-                ]}
-              />
-            }
-          />
-          <Route
-            path="fact-sheet"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Publicação · Síntese Executiva"
-                title="Fact Sheet: Crédito Rural e Desmatamento na Amazônia Legal"
-                description="Síntese executiva em 2 páginas com os principais achados empíricos, confronto com a CPI e seção rigorosa de limitações."
-                plannedFeatures={[
-                  "Resumo executivo dos indicadores consolidados (2013–2023)",
-                  "Principais heterogeneidades por finalidade, porte e instituição financeira",
-                  "Versão para visualização online e exportação oficial em PDF",
-                ]}
-              />
-            }
-          />
-          <Route
-            path="metodologia"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Governança de Dados · Em Integração"
-                title="Metodologia, Pipeline & Limitações"
-                description="Documentação auditável da arquitetura de dados abertos, decisões de engenharia e limites de inferência da análise municipal."
-                plannedFeatures={[
-                  "Diagrama do pipeline automatizado (extração → limpeza → validação → publicação)",
-                  "Registro de decisões de dados (Ano PRODES, IPCA, deduplicação SICOR)",
-                  "Limitações à luz da literatura (Assunção et al., Ruggiero et al., Faria et al., CPI)",
-                ]}
-              />
-            }
-          />
-        </Route>
-        <Route path="*" element={<Navigate replace to="/" />} />
-      </Routes>
-    </BrowserRouter>
+        </div>
+      </div>
+
+      {/* Navegador espacial fixo discreto (visível apenas no plano da Landing) */}
+      {view === "landing" && (
+        <SpatialNavigator
+          activeSection={activeSection}
+          onSelectSection={navigateToSection}
+          onOpenPlatform={() => setView("platform")}
+        />
+      )}
+
+      {/* Modal leve do Guia de Utilização (acessível do Hero, Bloco Lateral e Bloco 3) */}
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+    </div>
   )
 }
 
