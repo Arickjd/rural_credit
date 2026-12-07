@@ -1,36 +1,45 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Identidade oficial Impacta Finanças Sustentáveis */
-  --color-forest: #122517;
-  --color-forest-mid: #1a3522;
-  --color-forest-soft: #264d33;
-  --color-teal: #3ab4a0;
-  --color-teal-deep: #237f70;
-  --color-teal-soft: #e6f5f2;
-  --color-terracotta: #c84b31;
-  --color-amber: #d9822b;
-
-  /* Superfícies & Neutros */
-  --color-canvas: #f6f9f7;
+  /* Identidade editorial Impacta — papel técnico + verde-floresta profundo + esmeralda sóbrio */
+  --color-paper: #f7f8f6;
+  --color-paper-alt: #f0f2ee;
   --color-surface: #ffffff;
-  --color-subtle: #edf3ef;
-  --color-border: #dce6df;
-  --color-ink: #122517;
-  --color-ink-muted: #4b6154;
+  --color-rule: #e2e6e1;
+  --color-rule-strong: #cdd4cc;
+
+  --color-forest: #122517;
+  --color-forest-soft: #27402e;
+  --color-ink-muted: #526357;
+  --color-ink-subtle: #748479;
+
+  --color-emerald: #3ab4a0;
+  --color-emerald-deep: #1e7a6b;
+  --color-emerald-tint: #eef7f5;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
   html {
-    scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--color-paper);
+    color: var(--color-forest);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -38,23 +47,61 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: #d6efe9;
+    color: #122517;
   }
 }
 
-@keyframes subtlePulse {
+/* Textura extremamente sutil de papel técnico / grade suíça (sem ruído visual) */
+.paper-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, rgba(18, 37, 23, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 37, 23, 0.028) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transição seca e precisa padrão editorial */
+.ease-editorial {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scrollbar discreta no container vertical */
+.editorial-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: #d2d8d1;
+  border-radius: 3px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background: #adb8ac;
+}
+
+@keyframes cellBreath {
   0%,
   100% {
-    opacity: 0.45;
-    transform: scale(1);
+    opacity: 0.72;
   }
   50% {
     opacity: 1;
-    transform: scale(1.18);
   }
 }
 
-.picd-node-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: subtlePulse 3.8s ease-in-out infinite;
+.cell-active-pulse {
+  animation: cellBreath 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
