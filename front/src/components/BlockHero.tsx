@@ -3,6 +3,37 @@ import { ArrowDown, ArrowRight, FileText } from "lucide-react"
 import { CartographicInstrument } from "@/components/CartographicInstrument"
 import { CONFIG } from "@/config"
 
+const OFFICIAL_SOURCE_LOGOS = [
+  {
+    name: "Banco Central do Brasil (BCB)",
+    short: "BCB",
+    src: "/logos/logo_bcb.jpeg",
+    bg: "bg-white",
+    imgClass: "p-1.5 object-contain",
+  },
+  {
+    name: "Instituto Nacional de Pesquisas Espaciais (INPE · PRODES)",
+    short: "INPE",
+    src: "/logos/logo_inpe.jpeg",
+    bg: "bg-white",
+    imgClass: "p-1.5 object-contain",
+  },
+  {
+    name: "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+    short: "IBGE",
+    src: "/logos/logo_ibge.png",
+    bg: "bg-[#004A8F]",
+    imgClass: "object-cover",
+  },
+  {
+    name: "Base dos Dados",
+    short: "Base dos Dados",
+    src: "/logos/logo_base_dados.png",
+    bg: "bg-[#FAFAFA]",
+    imgClass: "p-1.5 object-contain",
+  },
+] as const
+
 interface BlockHeroProps {
   isVisible: boolean
   onOpenPlatform: () => void
@@ -64,14 +95,7 @@ export function BlockHero({
               onClick={() => onNavigateSection("dados")}
               className="rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 ease-editorial hover:bg-paper-alt hover:text-forest focus-visible:outline-2 focus-visible:outline-emerald"
             >
-              Dados &amp; API
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("conhecimento")}
-              className="hidden rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 ease-editorial hover:bg-paper-alt hover:text-forest focus-visible:outline-2 focus-visible:outline-emerald sm:inline-block"
-            >
-              Wiki
+              Banco &amp; API
             </button>
             <button
               type="button"
@@ -79,6 +103,13 @@ export function BlockHero({
               className="hidden rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 ease-editorial hover:bg-paper-alt hover:text-forest focus-visible:outline-2 focus-visible:outline-emerald sm:inline-block"
             >
               Fact Sheet
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateSection("conhecimento")}
+              className="hidden rounded-[2px] px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 ease-editorial hover:bg-paper-alt hover:text-forest focus-visible:outline-2 focus-visible:outline-emerald sm:inline-block"
+            >
+              Wiki
             </button>
           </nav>
         </div>
@@ -106,8 +137,26 @@ export function BlockHero({
               municipal auditável e atualizada automaticamente.
             </p>
 
+            {/* Fontes oficiais dos dados (selos estáticos) */}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {OFFICIAL_SOURCE_LOGOS.map((source) => (
+                <div
+                  key={source.short}
+                  title={source.name}
+                  className={`flex size-13 select-none items-center justify-center overflow-hidden rounded-[10px] border border-rule-strong/70 shadow-xs sm:size-14 ${source.bg}`}
+                >
+                  <img
+                    src={source.src}
+                    alt={source.name}
+                    className={`pointer-events-none size-full ${source.imgClass}`}
+                    loading="eager"
+                  />
+                </div>
+              ))}
+            </div>
+
             {/* Hierarquia de ações */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={onOpenPlatform}
@@ -140,7 +189,7 @@ export function BlockHero({
             </div>
 
             {/* Faixa técnica de metadados tabulares */}
-            <dl className="mt-9 grid max-w-md grid-cols-2 border-t border-rule pt-5">
+            <dl className="mt-7 grid max-w-md grid-cols-2 border-t border-rule pt-4">
               <div className="pr-4">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
                   Cobertura

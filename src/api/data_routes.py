@@ -21,6 +21,13 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from src.api.data_service import (
+    handle_analytics_comparacao,
+    handle_analytics_finalidade,
+    handle_analytics_fontes_biomas,
+    handle_analytics_instituicoes_mdcr,
+    handle_analytics_pareto,
+    handle_analytics_porte,
+    handle_analytics_resumo,
     handle_get_municipio,
     handle_list_municipios,
     handle_query_estban,
@@ -79,6 +86,41 @@ async def v1_query_instituicoes(request: Request) -> JSONResponse:
     return JSONResponse(payload, status_code=status)
 
 
+async def v1_analytics_resumo(request: Request) -> JSONResponse:
+    status, payload = handle_analytics_resumo(request.query_params)
+    return JSONResponse(payload, status_code=status)
+
+
+async def v1_analytics_pareto(request: Request) -> JSONResponse:
+    status, payload = handle_analytics_pareto(request.query_params)
+    return JSONResponse(payload, status_code=status)
+
+
+async def v1_analytics_comparacao(_: Request) -> JSONResponse:
+    status, payload = handle_analytics_comparacao()
+    return JSONResponse(payload, status_code=status)
+
+
+async def v1_analytics_finalidade(_: Request) -> JSONResponse:
+    status, payload = handle_analytics_finalidade()
+    return JSONResponse(payload, status_code=status)
+
+
+async def v1_analytics_porte(_: Request) -> JSONResponse:
+    status, payload = handle_analytics_porte()
+    return JSONResponse(payload, status_code=status)
+
+
+async def v1_analytics_instituicoes_mdcr(_: Request) -> JSONResponse:
+    status, payload = handle_analytics_instituicoes_mdcr()
+    return JSONResponse(payload, status_code=status)
+
+
+async def v1_analytics_fontes_biomas(_: Request) -> JSONResponse:
+    status, payload = handle_analytics_fontes_biomas()
+    return JSONResponse(payload, status_code=status)
+
+
 def build_data_routes(prefix: str = "/v1") -> list[Route]:
     p = prefix.rstrip("/")
     return [
@@ -91,4 +133,11 @@ def build_data_routes(prefix: str = "/v1") -> list[Route]:
         Route(f"{p}/exposicao", v1_query_exposicao, methods=["GET"]),
         Route(f"{p}/sensibilidade", v1_query_sensibilidade, methods=["GET"]),
         Route(f"{p}/instituicoes", v1_query_instituicoes, methods=["GET"]),
+        Route(f"{p}/analytics/resumo", v1_analytics_resumo, methods=["GET"]),
+        Route(f"{p}/analytics/pareto", v1_analytics_pareto, methods=["GET"]),
+        Route(f"{p}/analytics/comparacao", v1_analytics_comparacao, methods=["GET"]),
+        Route(f"{p}/analytics/finalidade", v1_analytics_finalidade, methods=["GET"]),
+        Route(f"{p}/analytics/porte", v1_analytics_porte, methods=["GET"]),
+        Route(f"{p}/analytics/instituicoes-mdcr", v1_analytics_instituicoes_mdcr, methods=["GET"]),
+        Route(f"{p}/analytics/fontes-biomas", v1_analytics_fontes_biomas, methods=["GET"]),
     ]

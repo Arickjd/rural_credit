@@ -14,13 +14,19 @@ import {
   RotateCcw,
 } from "lucide-react"
 
+import { AnalyticsStudioModal } from "@/components/AnalyticsStudioModal"
 import {
   EstbanInsightsPanel,
   type EstbanRightAnalytics,
 } from "@/components/EstbanInsightsPanel"
+import {
+  MdcrInsightsPanel,
+  type MdcrRightAnalytics,
+} from "@/components/MdcrInsightsPanel"
 import { GhostCursorOverlay, type GhostCursorState } from "@/components/GhostCursorOverlay"
 import { MapAgentChat } from "@/components/MapAgentChat"
 import { ProdesTimelineBar } from "@/components/ProdesTimelineBar"
+import type { AnalyticsTabId } from "@/lib/mdcrAnalytics"
 import {
   BRAZIL_STATES,
   BRAZIL_STATES_SORTED,
@@ -62,6 +68,24 @@ import {
   type IbgeFeatureCollection,
   type MunicipalityLookup,
 } from "@/lib/geo"
+import {
+  MDCR_EXPOSURE_THRESHOLDS,
+  MDCR_METRICS,
+  MDCR_PECUARIA_STOPS,
+  MDCR_SEGMENT_FILTERS,
+  MDCR_VOLUME_STOPS,
+  getMdcrColor,
+  getMdcrContratos,
+  getMdcrPctAreaDesm,
+  getMdcrPctPecuaria,
+  getMdcrVolumeMi,
+  isMdcrMunExposed,
+  loadMdcrMunicipalData,
+  type MdcrExposureThreshold,
+  type MdcrMetric,
+  type MdcrMunicipalDataset,
+  type MdcrSegmentFilter,
+} from "@/lib/mdcr"
 import {
   PRODES_METRICS,
   formatKm2,
@@ -344,6 +368,24 @@ export function BrazilInteractiveMap() {
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
   const [rightSidebarOpen, setRightSidebarOpen] = useState(true)
   const [rightTab, setRightTab] = useState<"analytics" | "agent">("analytics")
+  const [analyticsOpen, setAnalyticsOpen] = useState(false)
+  const [analyticsTab, setAnalyticsTab] = useState<AnalyticsTabId>("pareto")
+  const analyticsOpenRef = useRef(false)
+  analyticsOpenRef.current = analyticsOpen
+
+  // Atalho discreto Shift+A para abrir/fechar o Estúdio Analítico (Pareto & MDCR) sob demanda na demo
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return
+      if (e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault()
+        setAnalyticsOpen((v) => !v)
+      }
+    }
+    window.addEventListener("keydown", onShortcut)
+    return () => window.removeEventListener("keydown", onShortcut)
+  }, [])
 
   // Estado do Agente IA + Ghost Cursor
   const [agentMessages, setAgentMessages] = useState<AgentChatMessage[]>([])
@@ -369,15 +411,20 @@ export function BrazilInteractiveMap() {
   const animatedCursorRef = useRef(animatedCursor)
   animatedCursorRef.current = animatedCursor
 
-  // Camadas temáticas exclusivas da Amazônia Legal (PRODES ou ESTBAN)
-  const [activeLayer, setActiveLayer] = useState<"none" | "prodes" | "estban">("none")
+  // Camadas temáticas exclusivas da Amazônia Legal (PRODES, ESTBAN ou MDCR)
+  const [activeLayer, setActiveLayer] = useState<"none" | "prodes" | "estban" | "mdcr">("none")
   const prodesEnabled = activeLayer === "prodes"
   const estbanEnabled = activeLayer === "estban"
+  const mdcrEnabled = activeLayer === "mdcr"
 
   const [prodesMetric, setProdesMetric] = useState<ProdesMetric>("inc")
   const [estbanMetric, setEstbanMetric] = useState<EstbanMetric>("saldo")
   const [estbanBankFilter, setEstbanBankFilter] = useState<EstbanBankFilter>("todos")
   const [exposureThreshold, setExposureThreshold] = useState<ExposureThreshold>("ge10")
+
+  const [mdcrMetric, setMdcrMetric] = useState<MdcrMetric>("volume")
+  const [mdcrFilter, setMdcrFilter] = useState<MdcrSegmentFilter>("todos")
+  const [mdcrThreshold, setMdcrThreshold] = useState<MdcrExposureThreshold>("ge10")
 
   const [prodesYear, setProdesYear] = useState<number>(2023)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -385,6 +432,7 @@ export function BrazilInteractiveMap() {
 
   const [prodesData, setProdesData] = useState<ProdesDataset | null>(null)
   const [estbanData, setEstbanData] = useState<EstbanDataset | null>(null)
+  const [mdcrData, setMdcrData] = useState<MdcrMunicipalDataset | null>(null)
   const [amzMunGeo, setAmzMunGeo] = useState<IbgeFeatureCollection | null>(null)
   const [loadingLayer, setLoadingLayer] = useState(false)
   const [layerError, setLayerError] = useState<string | null>(null)
@@ -482,13 +530,14 @@ export function BrazilInteractiveMap() {
     }
   }, [statesGeo, amazoniaGeo])
 
-  // Carrega dados temáticos (PRODES / ESTBAN) + malha dos 772 municípios da AL sob demanda
+  // Carrega dados temáticos (PRODES / ESTBAN / MDCR) + malha dos 772 municípios da AL sob demanda
   useEffect(() => {
     if (activeLayer === "none") return
     const needProdes = !prodesData
     const needMuns = !amzMunGeo
     const needEstban = activeLayer === "estban" && !estbanData
-    if (!needProdes && !needMuns && !needEstban) return
+    const needMdcr = activeLayer === "mdcr" && !mdcrData
+    if (!needProdes && !needMuns && !needEstban && !needMdcr) return
 
     let active = true
     setLoadingLayer(true)
@@ -498,12 +547,14 @@ export function BrazilInteractiveMap() {
       needProdes ? loadProdesAmazoniaData() : Promise.resolve(prodesData),
       needMuns ? loadAmazoniaLegalMunicipalities() : Promise.resolve(amzMunGeo),
       needEstban ? loadEstbanAmazoniaData() : Promise.resolve(estbanData),
+      needMdcr ? loadMdcrMunicipalData() : Promise.resolve(mdcrData),
     ])
-      .then(([pDataset, munsFc, eDataset]) => {
+      .then(([pDataset, munsFc, eDataset, mDataset]) => {
         if (!active) return
         if (pDataset) setProdesData(pDataset)
         if (munsFc) setAmzMunGeo(munsFc)
         if (eDataset) setEstbanData(eDataset)
+        if (mDataset) setMdcrData(mDataset)
         setLoadingLayer(false)
       })
       .catch((err: unknown) => {
@@ -515,7 +566,7 @@ export function BrazilInteractiveMap() {
     return () => {
       active = false
     }
-  }, [activeLayer, prodesData, amzMunGeo, estbanData])
+  }, [activeLayer, prodesData, amzMunGeo, estbanData, mdcrData])
 
   // Compila os 772 municípios da Amazônia Legal uma única vez na projeção unificada do Brasil
   const amzMunicipalities = useMemo(() => {
@@ -538,6 +589,9 @@ export function BrazilInteractiveMap() {
   }, [worldData, amzMunGeo, munLookup])
 
   const prodesYears = useMemo(() => {
+    if (mdcrEnabled) {
+      return mdcrData?.meta.years ?? [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+    }
     if (estbanEnabled) {
       const yearsAll = estbanData?.meta.years ?? [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
       const yearsExp = estbanData?.meta.exposureYears ?? [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
@@ -545,7 +599,7 @@ export function BrazilInteractiveMap() {
     }
     if (!prodesData) return [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
     return prodesMetric === "inc" ? prodesData.meta.incrementYears : prodesData.meta.years
-  }, [estbanEnabled, estbanData, estbanMetric, prodesData, prodesMetric])
+  }, [mdcrEnabled, mdcrData, estbanEnabled, estbanData, estbanMetric, prodesData, prodesMetric])
 
   // Garante que o ano selecionado seja válido ao alternar entre métricas (2013 vs 2014)
   useEffect(() => {
@@ -559,6 +613,11 @@ export function BrazilInteractiveMap() {
     if (!yearsRef) return -1
     return yearsRef.indexOf(prodesYear)
   }, [prodesData, estbanData, prodesYear])
+
+  const mdcrYearIdx = useMemo(() => {
+    if (!mdcrData) return -1
+    return mdcrData.meta.years.indexOf(prodesYear)
+  }, [mdcrData, prodesYear])
 
   // Evolução temporal (Play / Pause) compartilhada entre PRODES e ESTBAN
   useEffect(() => {
@@ -1035,6 +1094,179 @@ export function BrazilInteractiveMap() {
     munLookup,
   ])
 
+  // Resumo analítico e série temporal da 3ª camada: MDCR (fluxo no município do empreendimento)
+  const mdcrAnalytics = useMemo(() => {
+    if (!mdcrEnabled || !mdcrData || mdcrYearIdx < 0) return null
+
+    const filterUfCode = selectedUfCode && selectedStateIsAmazonia ? selectedUfCode : null
+    const scopeLabel = filterUfCode && selectedStateMeta ? selectedStateMeta.uf : "Amazônia Legal"
+    const scopeTitle =
+      filterUfCode && selectedStateMeta ? selectedStateMeta.name : "Amazônia Legal"
+    const mdcrYears = mdcrData.meta.years
+    const prodesAllYears = prodesData?.meta.years ?? []
+    const allAmzCodes = Object.keys(mdcrData.byMunicipio)
+    const scopeCodes = filterUfCode
+      ? allAmzCodes.filter((c) => c.startsWith(filterUfCode))
+      : allAmzCodes
+
+    // Série anual para o eixo temporal
+    const seriesByYear: Record<number, number | null> = {}
+    for (const y of prodesYears) {
+      const mIdx = mdcrYears.indexOf(y)
+      if (mIdx < 0) {
+        seriesByYear[y] = null
+        continue
+      }
+      if (!filterUfCode && mdcrFilter === "todos") {
+        const s = mdcrData.annualSummary[String(y)]
+        if (!s) {
+          seriesByYear[y] = null
+        } else if (mdcrMetric === "pecuaria") {
+          const tot = s.agricolaMi + s.pecuariaMi
+          seriesByYear[y] = tot > 0 ? (100 * s.pecuariaMi) / tot : 0
+        } else if (mdcrMetric === "exposicao") {
+          seriesByYear[y] =
+            mdcrThreshold === "gt0"
+              ? s.expGt0Mi
+              : mdcrThreshold === "ge50"
+                ? s.expGe50Mi
+                : mdcrThreshold === "pct025"
+                  ? s.expPct025Mi
+                  : s.expGe10Mi
+        } else {
+          seriesByYear[y] = s.totalMi
+        }
+        continue
+      }
+
+      const pIdx = prodesAllYears.indexOf(y)
+      let sumVal = 0
+      let sumPec = 0
+      let sumTot = 0
+      for (const code of scopeCodes) {
+        const vol = getMdcrVolumeMi(mdcrData, code, mIdx, mdcrFilter)
+        if (mdcrMetric === "pecuaria") {
+          const rec = mdcrData.byMunicipio[code]
+          if (rec) {
+            sumTot += rec.t[mIdx] ?? 0
+            sumPec += rec.pc[mIdx] ?? 0
+          }
+        } else if (mdcrMetric === "exposicao") {
+          const incKm2 = pIdx >= 0 ? getProdesValue(prodesData, code, "inc", pIdx) : null
+          const pctArea = getMdcrPctAreaDesm(mdcrData, code, mIdx)
+          if (vol > 0 && isMdcrMunExposed(incKm2, pctArea, mdcrThreshold)) sumVal += vol
+        } else {
+          sumVal += vol
+        }
+      }
+      seriesByYear[y] =
+        mdcrMetric === "pecuaria" ? (sumTot > 0 ? (100 * sumPec) / sumTot : 0) : sumVal
+    }
+
+    // Métricas detalhadas no ano selecionado
+    let volumeMi = 0
+    let custeioMi = 0
+    let investMi = 0
+    let agricolaMi = 0
+    let pecuariaMi = 0
+    let contratos = 0
+    let munsAtivos = 0
+    let gt0Mi = 0
+    let ge10Mi = 0
+    let ge50Mi = 0
+    let pct025Mi = 0
+    const rankedMuns: MdcrRightAnalytics["top5Muns"] = []
+
+    for (const code of scopeCodes) {
+      const rec = mdcrData.byMunicipio[code]
+      if (!rec) continue
+      custeioMi += rec.c[mdcrYearIdx] ?? 0
+      investMi += rec.i[mdcrYearIdx] ?? 0
+      agricolaMi += rec.ag[mdcrYearIdx] ?? 0
+      pecuariaMi += rec.pc[mdcrYearIdx] ?? 0
+      contratos += rec.q[mdcrYearIdx] ?? 0
+
+      const vol = getMdcrVolumeMi(mdcrData, code, mdcrYearIdx, mdcrFilter)
+      if (vol > 0) {
+        volumeMi += vol
+        munsAtivos += 1
+        const incKm2 = prodesYearIdx >= 0 ? getProdesValue(prodesData, code, "inc", prodesYearIdx) : null
+        const pctArea = getMdcrPctAreaDesm(mdcrData, code, mdcrYearIdx)
+        if (incKm2 !== null) {
+          if (incKm2 > 0) gt0Mi += vol
+          if (incKm2 >= 10) ge10Mi += vol
+          if (incKm2 >= 50) ge50Mi += vol
+        }
+        if (pctArea !== null && pctArea >= 0.25) pct025Mi += vol
+        const info = munLookup[code]
+        rankedMuns.push({
+          code,
+          name: info?.[0] ?? code,
+          uf: info?.[1] ?? STATE_BY_CODE[code.slice(0, 2)]?.uf ?? "",
+          volumeMi: vol,
+          exposed: isMdcrMunExposed(incKm2, pctArea, mdcrThreshold),
+        })
+      }
+    }
+
+    rankedMuns.sort((a, b) => b.volumeMi - a.volumeMi)
+
+    let prevVolMi: number | null = null
+    if (mdcrYearIdx > 0) {
+      let sPrev = 0
+      for (const code of scopeCodes) {
+        sPrev += getMdcrVolumeMi(mdcrData, code, mdcrYearIdx - 1, mdcrFilter)
+      }
+      prevVolMi = sPrev > 0 ? sPrev : null
+    }
+    const deltaPct =
+      prevVolMi !== null && prevVolMi > 0 ? ((volumeMi - prevVolMi) / prevVolMi) * 100 : null
+
+    const denom = volumeMi > 0 ? volumeMi : 1
+    const panel: MdcrRightAnalytics = {
+      scopeTitle,
+      scopeIsState: Boolean(filterUfCode),
+      year: prodesYear,
+      volumeMi,
+      deltaPct,
+      contratos,
+      munsAtivos,
+      totalMunsScope: scopeCodes.length,
+      custeioMi,
+      investMi,
+      agricolaMi,
+      pecuariaMi,
+      exposure: {
+        gt0Mi,
+        ge10Mi,
+        ge50Mi,
+        pct025Mi,
+        gt0Pct: volumeMi > 0 ? (100 * gt0Mi) / denom : 0,
+        ge10Pct: volumeMi > 0 ? (100 * ge10Mi) / denom : 0,
+        ge50Pct: volumeMi > 0 ? (100 * ge50Mi) / denom : 0,
+        pct025Pct: volumeMi > 0 ? (100 * pct025Mi) / denom : 0,
+      },
+      top5Muns: rankedMuns.slice(0, 5),
+    }
+
+    return { scopeLabel, seriesByYear, panel }
+  }, [
+    mdcrEnabled,
+    mdcrData,
+    prodesData,
+    mdcrYearIdx,
+    prodesYearIdx,
+    prodesYears,
+    prodesYear,
+    mdcrMetric,
+    mdcrFilter,
+    mdcrThreshold,
+    selectedUfCode,
+    selectedStateIsAmazonia,
+    selectedStateMeta,
+    munLookup,
+  ])
+
   const renderStateRef = useRef({
     selectedUfCode,
     worldData,
@@ -1044,14 +1276,20 @@ export function BrazilInteractiveMap() {
     activeLayer,
     prodesEnabled,
     estbanEnabled,
+    mdcrEnabled,
     prodesData,
     estbanData,
+    mdcrData,
     prodesMetric,
     estbanMetric,
     estbanBankFilter,
     exposureThreshold,
+    mdcrMetric,
+    mdcrFilter,
+    mdcrThreshold,
     prodesYear,
     prodesYearIdx,
+    mdcrYearIdx,
   })
   renderStateRef.current = {
     selectedUfCode,
@@ -1062,14 +1300,20 @@ export function BrazilInteractiveMap() {
     activeLayer,
     prodesEnabled,
     estbanEnabled,
+    mdcrEnabled,
     prodesData,
     estbanData,
+    mdcrData,
     prodesMetric,
     estbanMetric,
     estbanBankFilter,
     exposureThreshold,
+    mdcrMetric,
+    mdcrFilter,
+    mdcrThreshold,
     prodesYear,
     prodesYearIdx,
+    mdcrYearIdx,
   }
 
   // Camada de hover leve (APENAS 1 polígono em foco + linha amarela por cima se ativa — < 0.2ms!)
@@ -1224,13 +1468,19 @@ export function BrazilInteractiveMap() {
       highlightAmazonia: hlAmz,
       prodesEnabled: showProdes,
       estbanEnabled: showEstban,
+      mdcrEnabled: showMdcr,
       prodesData: pData,
       estbanData: eData,
+      mdcrData: mData,
       prodesMetric: pMetric,
       estbanMetric: eMetric,
       estbanBankFilter: eBankFilter,
       exposureThreshold: eThreshold,
+      mdcrMetric: mMetric,
+      mdcrFilter: mFilter,
+      mdcrThreshold: mThreshold,
       prodesYearIdx: pYearIdx,
+      mdcrYearIdx: mYearIdx,
     } = renderStateRef.current
 
     if (!wd) return
@@ -1240,11 +1490,19 @@ export function BrazilInteractiveMap() {
     const ty = viewH / 2 - cam.cy * cam.k
     const canPaintProdes = Boolean(showProdes && pData && pYearIdx >= 0)
     const canPaintEstban = Boolean(showEstban && eData && pYearIdx >= 0)
-    const canPaintThematic = canPaintProdes || canPaintEstban
+    const canPaintMdcr = Boolean(showMdcr && mData && mYearIdx >= 0)
+    const canPaintThematic = canPaintProdes || canPaintEstban || canPaintMdcr
 
     const getThematicFill = (munCode: string): string => {
       if (canPaintProdes) {
         return getProdesColor(pMetric, getProdesValue(pData, munCode, pMetric, pYearIdx))
+      }
+      if (canPaintMdcr) {
+        const volMi = getMdcrVolumeMi(mData, munCode, mYearIdx, mFilter)
+        const pctPec = getMdcrPctPecuaria(mData, munCode, mYearIdx)
+        const incKm2 = pYearIdx >= 0 ? getProdesValue(pData, munCode, "inc", pYearIdx) : null
+        const pctArea = getMdcrPctAreaDesm(mData, munCode, mYearIdx)
+        return getMdcrColor(mMetric, volMi, pctPec, incKm2, pctArea, mThreshold)
       }
       const saldoMi = getEstbanSaldoMi(eData, munCode, pYearIdx, eBankFilter)
       const pctR = getEstbanPctRural(eData, munCode, pYearIdx)
@@ -1516,10 +1774,14 @@ export function BrazilInteractiveMap() {
     activeLayer,
     prodesData,
     estbanData,
+    mdcrData,
     prodesMetric,
     estbanMetric,
     estbanBankFilter,
     exposureThreshold,
+    mdcrMetric,
+    mdcrFilter,
+    mdcrThreshold,
     prodesYear,
     worldData,
     drawBase,
@@ -1536,6 +1798,7 @@ export function BrazilInteractiveMap() {
       activeLayer: layer,
       prodesData: pData,
       estbanData: eData,
+      mdcrData: mData,
     } = renderStateRef.current
     if (!hitCtx || !wd) return { kind: "none" }
 
@@ -1569,8 +1832,11 @@ export function BrazilInteractiveMap() {
       }
     }
 
-    // 1b) Se alguma camada temática (PRODES ou ESTBAN) está ativa na visão panorâmica, inspeciona os 772 mun.
-    const hasLayerData = (layer === "prodes" && pData) || (layer === "estban" && eData)
+    // 1b) Se alguma camada temática (PRODES, ESTBAN ou MDCR) está ativa na visão panorâmica, inspeciona os 772 mun.
+    const hasLayerData =
+      (layer === "prodes" && pData) ||
+      (layer === "estban" && eData) ||
+      (layer === "mdcr" && mData)
     if (!uf && hasLayerData && amzMuns && amzMuns.length > 0) {
       const [ax0, ay0, ax1, ay1] = wd.amazoniaStatesBbox
       if (wx >= ax0 && wx <= ax1 && wy >= ay0 && wy <= ay1) {
@@ -1611,14 +1877,20 @@ export function BrazilInteractiveMap() {
         highlightAmazonia: hlAmz,
         prodesEnabled: showProdes,
         estbanEnabled: showEstban,
+        mdcrEnabled: showMdcr,
         prodesData: pData,
         estbanData: eData,
+        mdcrData: mData,
         prodesMetric: pMetric,
         estbanMetric: eMetric,
         estbanBankFilter: eBankFilter,
         exposureThreshold: eThreshold,
+        mdcrMetric: mMetric,
+        mdcrFilter: mFilter,
+        mdcrThreshold: mThreshold,
         prodesYear: pYear,
         prodesYearIdx: pYearIdx,
+        mdcrYearIdx: mYearIdx,
       } = renderStateRef.current
 
       const formatMunLabel = (mun: CompiledMun) => {
@@ -1631,6 +1903,30 @@ export function BrazilInteractiveMap() {
                 ? `+${formatKm2(val, 1)}`
                 : formatKm2(val, 1)
           return `${mun.name} (${mun.uf}) · ${pYear}: ${valStr}`
+        }
+        if (showMdcr && mData && mYearIdx >= 0 && mun.amazoniaLegal) {
+          const volMi = getMdcrVolumeMi(mData, mun.code, mYearIdx, mFilter)
+          if (volMi <= 0.01) {
+            return `${mun.name} (${mun.uf}) · Ciclo ${pYear}: Sem contratação MDCR no recorte`
+          }
+          const contratos = getMdcrContratos(mData, mun.code, mYearIdx)
+          if (mMetric === "pecuaria") {
+            const pctPec = getMdcrPctPecuaria(mData, mun.code, mYearIdx)
+            return `${mun.name} (${mun.uf}) · ${pYear}: ${formatPct(pctPec, 1)} pecuária (${formatBrlMi(volMi, 1)})`
+          }
+          if (mMetric === "exposicao") {
+            const incKm2 = pYearIdx >= 0 ? getProdesValue(pData, mun.code, "inc", pYearIdx) : null
+            const pctArea = getMdcrPctAreaDesm(mData, mun.code, mYearIdx)
+            const expTag = isMdcrMunExposed(incKm2, pctArea, mThreshold)
+              ? "exposto"
+              : "abaixo do limiar"
+            const prodesTxt =
+              mThreshold === "pct025" && pctArea !== null
+                ? `${pctArea.toFixed(2).replace(".", ",")}% área`
+                : `+${formatKm2(incKm2, 1)}`
+            return `${mun.name} (${mun.uf}) · ${pYear}: ${formatBrlMi(volMi, 1)} · PRODES ${prodesTxt} (${expTag})`
+          }
+          return `${mun.name} (${mun.uf}) · ${pYear}: ${formatBrlMi(volMi, 1)}${contratos > 0 ? ` · ${contratos.toLocaleString("pt-BR")} contr.` : ""}`
         }
         if (showEstban && eData && pYearIdx >= 0 && mun.amazoniaLegal) {
           const saldoMi = getEstbanSaldoMi(eData, mun.code, pYearIdx, eBankFilter)
@@ -1696,9 +1992,13 @@ export function BrazilInteractiveMap() {
     estbanMetric,
     estbanBankFilter,
     exposureThreshold,
+    mdcrMetric,
+    mdcrFilter,
+    mdcrThreshold,
     prodesYear,
     prodesData,
     estbanData,
+    mdcrData,
     updateInlineLabel,
   ])
 
@@ -1953,7 +2253,7 @@ export function BrazilInteractiveMap() {
     }
   }, [])
 
-  const handleSelectLayer = useCallback((layer: "prodes" | "estban", checked: boolean) => {
+  const handleSelectLayer = useCallback((layer: "prodes" | "estban" | "mdcr", checked: boolean) => {
     if (checked) {
       setActiveLayer(layer)
       setHighlightAmazonia(true)
@@ -1986,17 +2286,23 @@ export function BrazilInteractiveMap() {
   const latestAnalyticsRef = useRef({
     prodesAnalytics,
     estbanAnalytics,
+    mdcrAnalytics,
     prodesMetric,
     estbanMetric,
+    mdcrMetric,
     exposureThreshold,
+    mdcrThreshold,
     prodesYear,
   })
   latestAnalyticsRef.current = {
     prodesAnalytics,
     estbanAnalytics,
+    mdcrAnalytics,
     prodesMetric,
     estbanMetric,
+    mdcrMetric,
     exposureThreshold,
+    mdcrThreshold,
     prodesYear,
   }
 
@@ -2071,7 +2377,9 @@ export function BrazilInteractiveMap() {
         prodesMetric: cur.prodesMetric,
         estbanMetric: cur.estbanMetric,
         estbanBankFilter: cur.estbanBankFilter,
-        exposureThreshold: cur.exposureThreshold,
+        mdcrMetric: cur.mdcrMetric,
+        mdcrFilter: cur.mdcrFilter,
+        exposureThreshold: cur.activeLayer === "mdcr" ? cur.mdcrThreshold : cur.exposureThreshold,
         year: cur.prodesYear,
       }
 
@@ -2121,15 +2429,27 @@ export function BrazilInteractiveMap() {
           case "set_layer":
             if (step.layer === "prodes") return "layer-prodes"
             if (step.layer === "estban") return "layer-estban"
-            return renderStateRef.current.activeLayer === "estban" ? "layer-estban" : "layer-prodes"
+            if (step.layer === "mdcr") return "layer-mdcr"
+            return renderStateRef.current.activeLayer === "estban"
+              ? "layer-estban"
+              : renderStateRef.current.activeLayer === "mdcr"
+                ? "layer-mdcr"
+                : "layer-prodes"
           case "set_prodes_metric":
             return step.metric ? `prodes-metric-${step.metric}` : null
           case "set_estban_metric":
             return step.metric ? `estban-metric-${step.metric}` : null
+          case "set_mdcr_metric":
+            return step.metric ? `mdcr-metric-${step.metric}` : null
+          case "set_mdcr_filter":
+            return step.filter ? `mdcr-filter-${step.filter}` : null
           case "set_bank_filter":
             return step.filter ? `bank-filter-${step.filter}` : null
           case "set_exposure_threshold":
-            return step.threshold ? `threshold-${step.threshold}` : null
+            if (!step.threshold) return null
+            return renderStateRef.current.activeLayer === "mdcr"
+              ? `mdcr-threshold-${step.threshold}`
+              : `threshold-${step.threshold}`
           case "select_state":
             return step.uf ? "uf-select" : "btn-back-level"
           case "set_year":
@@ -2138,6 +2458,12 @@ export function BrazilInteractiveMap() {
             return "timeline-play"
           case "recenter":
             return "nav-recenter"
+          case "open_analytics":
+            return analyticsOpenRef.current && step.tab
+              ? `analytics-tab-${step.tab}`
+              : "open-analytics-studio"
+          case "close_analytics":
+            return "close-analytics-studio"
           default:
             return null
         }
@@ -2147,6 +2473,8 @@ export function BrazilInteractiveMap() {
         action === "set_layer" ||
         action === "set_prodes_metric" ||
         action === "set_estban_metric" ||
+        action === "set_mdcr_metric" ||
+        action === "set_mdcr_filter" ||
         action === "set_bank_filter" ||
         action === "set_exposure_threshold" ||
         action === "set_highlight_amazonia"
@@ -2231,6 +2559,7 @@ export function BrazilInteractiveMap() {
             case "set_layer":
               if (step.layer === "prodes") handleSelectLayer("prodes", true)
               else if (step.layer === "estban") handleSelectLayer("estban", true)
+              else if (step.layer === "mdcr") handleSelectLayer("mdcr", true)
               else {
                 setActiveLayer("none")
                 setIsPlaying(false)
@@ -2253,12 +2582,49 @@ export function BrazilInteractiveMap() {
               }
               await waitMs(animatedCursorRef.current ? 240 : 80)
               break
+            case "set_mdcr_metric":
+              if (
+                step.metric === "volume" ||
+                step.metric === "exposicao" ||
+                step.metric === "pecuaria"
+              ) {
+                setMdcrMetric(step.metric)
+              }
+              await waitMs(animatedCursorRef.current ? 240 : 80)
+              break
+            case "set_mdcr_filter":
+              if (
+                step.filter === "todos" ||
+                step.filter === "custeio" ||
+                step.filter === "investimento" ||
+                step.filter === "agricola" ||
+                step.filter === "pecuaria"
+              ) {
+                setMdcrFilter(step.filter)
+              }
+              await waitMs(animatedCursorRef.current ? 220 : 80)
+              break
             case "set_bank_filter":
-              if (step.filter) setEstbanBankFilter(step.filter)
+              if (
+                step.filter === "todos" ||
+                step.filter === "publico" ||
+                step.filter === "privado"
+              ) {
+                setEstbanBankFilter(step.filter)
+              }
               await waitMs(animatedCursorRef.current ? 220 : 80)
               break
             case "set_exposure_threshold":
-              if (step.threshold) setExposureThreshold(step.threshold)
+              if (step.threshold) {
+                setMdcrThreshold(step.threshold)
+                if (
+                  step.threshold === "gt0" ||
+                  step.threshold === "ge10" ||
+                  step.threshold === "ge50"
+                ) {
+                  setExposureThreshold(step.threshold)
+                }
+              }
               await waitMs(animatedCursorRef.current ? 220 : 80)
               break
             case "select_state":
@@ -2289,6 +2655,26 @@ export function BrazilInteractiveMap() {
               handleRecenter()
               await waitMs(animatedCursorRef.current ? 460 : 120)
               break
+            case "open_analytics": {
+              const targetTab: AnalyticsTabId = step.tab ?? "pareto"
+              const wasClosed = !analyticsOpenRef.current
+              setAnalyticsOpen(true)
+              if (wasClosed) {
+                await waitMs(animatedCursorRef.current ? 280 : 60)
+                const tabEl = await waitForElement(`analytics-tab-${targetTab}`, 2000)
+                if (tabEl) {
+                  const r = tabEl.getBoundingClientRect()
+                  await moveAndClick({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, step.label)
+                }
+              }
+              setAnalyticsTab(targetTab)
+              await waitMs(animatedCursorRef.current ? 320 : 80)
+              break
+            }
+            case "close_analytics":
+              setAnalyticsOpen(false)
+              await waitMs(animatedCursorRef.current ? 240 : 60)
+              break
           }
 
           updateStepStatus(i, "done")
@@ -2299,7 +2685,22 @@ export function BrazilInteractiveMap() {
         const snap = latestAnalyticsRef.current
         let readout: LiveReadout | undefined
 
-        if (renderStateRef.current.activeLayer === "estban" && snap.estbanAnalytics) {
+        if (renderStateRef.current.activeLayer === "mdcr" && snap.mdcrAnalytics) {
+          const p = snap.mdcrAnalytics.panel
+          const expPct =
+            snap.mdcrThreshold === "gt0"
+              ? p.exposure.gt0Pct
+              : snap.mdcrThreshold === "ge50"
+                ? p.exposure.ge50Pct
+                : snap.mdcrThreshold === "pct025"
+                  ? p.exposure.pct025Pct
+                  : p.exposure.ge10Pct
+          readout = {
+            title: `MDCR · Ciclo ${p.year} · ${p.scopeTitle}`,
+            primaryValue: formatBrlMi(p.volumeMi, 1),
+            secondaryNote: `Exposição (${MDCR_EXPOSURE_THRESHOLDS[snap.mdcrThreshold].label}): ${expPct.toFixed(1)}% · ${p.munsAtivos}/${p.totalMunsScope} mun.`,
+          }
+        } else if (renderStateRef.current.activeLayer === "estban" && snap.estbanAnalytics) {
           const p = snap.estbanAnalytics.panel
           const expPct =
             snap.exposureThreshold === "gt0"
@@ -2443,6 +2844,23 @@ export function BrazilInteractiveMap() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-agent-target="open-analytics-studio"
+            onClick={() => setAnalyticsOpen(true)}
+            title="Abrir Estúdio Analítico sob demanda: Curva de Pareto, MDCR vs. ESTBAN, Finalidade, Porte, Cooperativas e Fontes LCA (Shift+A)"
+            aria-pressed={analyticsOpen}
+            className={
+              analyticsOpen
+                ? "inline-flex items-center gap-1.5 rounded-[2px] border border-forest bg-forest px-2.5 py-1 font-mono text-[10.5px] font-medium text-white transition-colors"
+                : "inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-surface px-2.5 py-1 font-mono text-[10.5px] font-medium text-forest transition-colors hover:border-forest hover:bg-paper"
+            }
+          >
+            <BarChart3 className="size-3 text-emerald" />
+            <span className="hidden sm:inline">Análises · Pareto</span>
+            <span className="sm:hidden">Pareto</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -2749,6 +3167,134 @@ export function BrazilInteractiveMap() {
                   </div>
                 )}
               </div>
+
+              {/* Camada 3: MDCR (Fluxo de Crédito Rural no Município do Empreendimento — 769 mun.) */}
+              <div className="space-y-1.5">
+                <label
+                  data-agent-target="layer-mdcr"
+                  className={
+                    mdcrEnabled
+                      ? "flex w-full cursor-pointer items-start justify-between gap-2 rounded-[2px] border border-forest bg-[#EEF7F5] px-2.5 py-2 text-forest transition-colors"
+                      : "flex w-full cursor-pointer items-start justify-between gap-2 rounded-[2px] border border-rule bg-paper px-2.5 py-2 text-ink-muted transition-colors hover:border-rule-strong hover:text-forest"
+                  }
+                >
+                  <span className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={mdcrEnabled}
+                      onChange={(e) => handleSelectLayer("mdcr", e.target.checked)}
+                      className="mt-0.5 size-3.5 accent-[#122517]"
+                    />
+                    <span className="flex flex-col">
+                      <span className="text-[11.5px] font-semibold leading-tight text-forest">
+                        Crédito Rural · MDCR
+                      </span>
+                      <span className="mt-0.5 font-mono text-[9.5px] text-ink-muted">
+                        BCB · Empreendimento · 769 mun.
+                      </span>
+                    </span>
+                  </span>
+                  <span
+                    className="mt-1 size-2 shrink-0 rounded-[1px] bg-forest"
+                    aria-hidden="true"
+                  />
+                </label>
+
+                {mdcrEnabled && (
+                  <div className="space-y-2.5 pl-1 pt-0.5">
+                    <div className="space-y-1">
+                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-subtle">
+                        Visualização no Mapa
+                      </span>
+                      <div className="grid grid-cols-1 gap-1">
+                        {(["volume", "exposicao", "pecuaria"] as MdcrMetric[]).map((m) => {
+                          const cfg = MDCR_METRICS[m]
+                          const isActive = mdcrMetric === m
+                          return (
+                            <button
+                              key={m}
+                              type="button"
+                              data-agent-target={`mdcr-metric-${m}`}
+                              onClick={() => setMdcrMetric(m)}
+                              aria-pressed={isActive}
+                              className={
+                                isActive
+                                  ? "flex items-center justify-between rounded-[2px] border border-forest bg-forest px-2.5 py-1.5 text-left text-[11px] font-medium text-white"
+                                  : "flex items-center justify-between rounded-[2px] border border-rule bg-surface px-2.5 py-1.5 text-left text-[11px] text-ink-muted transition-colors hover:border-forest hover:text-forest"
+                              }
+                            >
+                              <span>{cfg.label}</span>
+                              <span
+                                className={
+                                  isActive
+                                    ? "font-mono text-[9.5px] text-emerald"
+                                    : "font-mono text-[9.5px] text-ink-subtle"
+                                }
+                              >
+                                {cfg.unit}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {mdcrMetric !== "pecuaria" && (
+                      <div className="space-y-1">
+                        <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-subtle">
+                          Recorte (Finalidade / Atividade)
+                        </span>
+                        <div className="grid grid-cols-3 gap-1">
+                          {MDCR_SEGMENT_FILTERS.map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              data-agent-target={`mdcr-filter-${opt.id}`}
+                              onClick={() => setMdcrFilter(opt.id)}
+                              aria-pressed={mdcrFilter === opt.id}
+                              className={
+                                mdcrFilter === opt.id
+                                  ? "rounded-[2px] border border-forest bg-forest py-1 font-mono text-[9.5px] font-medium text-white"
+                                  : "rounded-[2px] border border-rule bg-surface py-1 font-mono text-[9.5px] text-ink-muted transition-colors hover:border-forest hover:text-forest"
+                              }
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {mdcrMetric === "exposicao" && (
+                      <div className="space-y-1">
+                        <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-subtle">
+                          Limiar PRODES (Sensibilidade)
+                        </span>
+                        <div className="grid grid-cols-2 gap-1">
+                          {(["gt0", "ge10", "ge50", "pct025"] as MdcrExposureThreshold[]).map(
+                            (thr) => (
+                              <button
+                                key={thr}
+                                type="button"
+                                data-agent-target={`mdcr-threshold-${thr}`}
+                                onClick={() => setMdcrThreshold(thr)}
+                                aria-pressed={mdcrThreshold === thr}
+                                className={
+                                  mdcrThreshold === thr
+                                    ? "rounded-[2px] border border-[#C24628] bg-[#FDF6F3] py-1 font-mono text-[10px] font-semibold text-[#C24628]"
+                                    : "rounded-[2px] border border-rule bg-surface py-1 font-mono text-[10px] text-ink-muted transition-colors hover:border-forest hover:text-forest"
+                                }
+                              >
+                                {MDCR_EXPOSURE_THRESHOLDS[thr].short}
+                              </button>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Mini-mapa de contexto acoplado na base da barra esquerda */}
@@ -2783,7 +3329,9 @@ export function BrazilInteractiveMap() {
                     ? `Mapa de desmatamento PRODES na Amazônia Legal (${prodesYear})`
                     : estbanEnabled
                       ? `Mapa de crédito rural ESTBAN na Amazônia Legal (${prodesYear})`
-                      : highlightAmazonia
+                      : mdcrEnabled
+                        ? `Mapa de crédito rural MDCR na Amazônia Legal (ciclo ${prodesYear})`
+                        : highlightAmazonia
                         ? "Mapa dos estados da Amazônia Legal com delimitação municipal"
                         : "Mapa interativo do Brasil por estado"
               }
@@ -2822,9 +3370,11 @@ export function BrazilInteractiveMap() {
                 <Loader2 className="size-3.5 animate-spin text-emerald-deep" />
                 <span>
                   {loadingLayer
-                    ? estbanEnabled
-                      ? "Carregando estatísticas bancárias ESTBAN (772 mun.)..."
-                      : "Carregando série PRODES e malha municipal (772 mun.)..."
+                    ? mdcrEnabled
+                      ? "Carregando fluxo municipal MDCR/SICOR (769 mun.)..."
+                      : estbanEnabled
+                        ? "Carregando estatísticas bancárias ESTBAN (772 mun.)..."
+                        : "Carregando série PRODES e malha municipal (772 mun.)..."
                     : `Carregando municípios de ${selectedStateMeta?.name ?? selectedUfCode}...`}
                 </span>
               </div>
@@ -2906,6 +3456,25 @@ export function BrazilInteractiveMap() {
               scopeLabel={estbanAnalytics.scopeLabel}
               activeBarColor={estbanMetric === "exposicao" ? "#C24628" : "#1E7868"}
               ariaLabel="Linha do tempo do crédito rural ESTBAN"
+            />
+          )}
+
+          {mdcrEnabled && mdcrAnalytics && (
+            <ProdesTimelineBar
+              years={prodesYears}
+              selectedYear={prodesYear}
+              onSelectYear={handleSelectProdesYear}
+              isPlaying={isPlaying}
+              onTogglePlay={handleTogglePlay}
+              speed={playSpeed}
+              onToggleSpeed={() => setPlaySpeed((s) => (s === 1 ? 2 : 1))}
+              seriesByYear={mdcrAnalytics.seriesByYear}
+              formatValue={(v) =>
+                mdcrMetric === "pecuaria" ? formatPct(v, 1) : formatBrlMi(v, 1)
+              }
+              scopeLabel={mdcrAnalytics.scopeLabel}
+              activeBarColor={mdcrMetric === "exposicao" ? "#C24628" : "#123D34"}
+              ariaLabel="Linha do tempo do crédito rural MDCR"
             />
           )}
         </div>
@@ -3093,6 +3662,20 @@ export function BrazilInteractiveMap() {
                   onSelectState={handleSelectState}
                 />
               )}
+
+              {mdcrEnabled && mdcrAnalytics && (
+                <MdcrInsightsPanel
+                  analytics={mdcrAnalytics.panel}
+                  segmentFilter={mdcrFilter}
+                  threshold={mdcrThreshold}
+                  onSelectThreshold={setMdcrThreshold}
+                  onSelectState={handleSelectState}
+                  onOpenAnalyticsStudio={() => {
+                    setAnalyticsTab("sensibilidade")
+                    setAnalyticsOpen(true)
+                  }}
+                />
+              )}
             </div>
 
             {/* Legenda cartográfica reorganizada na base da barra direita */}
@@ -3106,7 +3689,9 @@ export function BrazilInteractiveMap() {
                     ? "PRODES · IBGE"
                     : estbanEnabled
                       ? "ESTBAN/BCB · PRODES"
-                      : "Malhas IBGE"}
+                      : mdcrEnabled
+                        ? "MDCR/BCB · PRODES"
+                        : "Malhas IBGE"}
                 </span>
               </div>
 
@@ -3188,6 +3773,56 @@ export function BrazilInteractiveMap() {
                 </div>
               )}
 
+              {mdcrEnabled && mdcrMetric !== "exposicao" && (
+                <div className="space-y-1 border-b border-rule pb-2">
+                  <span className="block text-[9.5px] text-forest">
+                    {MDCR_METRICS[mdcrMetric].label} ({MDCR_METRICS[mdcrMetric].unit})
+                  </span>
+                  <div className="grid grid-cols-6 gap-0.5">
+                    {(mdcrMetric === "pecuaria" ? MDCR_PECUARIA_STOPS : MDCR_VOLUME_STOPS).map(
+                      (stop) => (
+                        <span
+                          key={stop.label}
+                          title={stop.label}
+                          style={{ backgroundColor: stop.color }}
+                          className="h-2.5 border border-black/10"
+                        />
+                      )
+                    )}
+                  </div>
+                  <div className="flex justify-between text-[9px] text-ink-subtle tabular-nums">
+                    <span>
+                      {(mdcrMetric === "pecuaria" ? MDCR_PECUARIA_STOPS : MDCR_VOLUME_STOPS)[0]
+                        .label}
+                    </span>
+                    <span>
+                      {(mdcrMetric === "pecuaria" ? MDCR_PECUARIA_STOPS : MDCR_VOLUME_STOPS)[5]
+                        .label}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {mdcrEnabled && mdcrMetric === "exposicao" && (
+                <div className="space-y-1.5 border-b border-rule pb-2 text-[9.5px]">
+                  <span className="block text-forest">
+                    MDCR × PRODES ({MDCR_EXPOSURE_THRESHOLDS[mdcrThreshold].label})
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="size-2.5 shrink-0 border border-black/15 bg-[#C24628]" />
+                    Fluxo MDCR exposto ao desmatamento
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="size-2.5 shrink-0 border border-black/15 bg-[#5BB8A5]" />
+                    Fluxo MDCR abaixo do limiar
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="size-2.5 shrink-0 border border-black/15 bg-[#F5F6F2]" />
+                    Sem contratação no recorte
+                  </span>
+                </div>
+              )}
+
               <div className="flex flex-col gap-1.5">
                 {highlightAmazonia && (
                   <span className="inline-flex items-center gap-2 text-forest">
@@ -3208,12 +3843,39 @@ export function BrazilInteractiveMap() {
                   Região selecionada / cursor
                 </span>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAnalyticsTab("pareto")
+                  setAnalyticsOpen(true)
+                }}
+                className="mt-1 flex w-full items-center justify-between rounded-[2px] border border-rule-strong bg-surface px-2.5 py-1.5 font-mono text-[10px] font-medium text-forest transition-colors hover:border-forest hover:bg-emerald-tint"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <BarChart3 className="size-3 text-emerald-deep" />
+                  <span>Curva de Pareto &amp; MDCR</span>
+                </span>
+                <span className="text-[9px] text-ink-subtle">Shift+A</span>
+              </button>
             </div>
               </>
             )}
           </aside>
         )}
       </div>
+
+      {/* Estúdio Analítico sob demanda (Curva de Pareto + MDCR × ESTBAN) */}
+      <AnalyticsStudioModal
+        open={analyticsOpen}
+        activeTab={analyticsTab}
+        onChangeTab={setAnalyticsTab}
+        onClose={() => setAnalyticsOpen(false)}
+        onFocusStateOnMap={(uf) => {
+          const stMeta = BRAZIL_STATES.find((s) => s.uf === uf)
+          if (stMeta) handleSelectState(stMeta.code)
+        }}
+      />
 
       {/* Overlay do cursor guiado do Agente IA */}
       <GhostCursorOverlay state={ghostCursor} />

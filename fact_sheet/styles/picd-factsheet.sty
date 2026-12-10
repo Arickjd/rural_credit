@@ -1,0 +1,398 @@
+% ============================================================================
+% picd-factsheet.sty — Identidade Editorial Minimalista do PICD (A4, 2 págs.)
+%
+% Referência estrutural:
+%   - Canvas branco limpo (sem caixas pesadas)
+%   - Filete superior sólido + faixa inferior full-bleed em Verde Floresta
+%   - Título aberto com tag sobrescrita do período + metadados alinhados à direita
+%   - Topo assimétrico (2/3 visão geral + 1/3 indicador de tendência com seta)
+%   - Grade suíça de 3 colunas: pilha de KPIs com filetes finos | texto editorial |
+%     grandes indicadores + gráfico de rosca vetorial com linhas-guia
+%
+% Compatível com pdflatex, xelatex, lualatex e tectonic.
+% Paleta sincronizada com front/src/index.css.
+% ============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/picd-factsheet}[2026/12/10 v0.2 PICD Minimalist Fact Sheet Style]
+
+% --- Detecção de motor LaTeX & Tipografia -----------------------------------
+\RequirePackage{iftex}
+\RequirePackage[brazilian]{babel}
+
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage{lmodern}
+  \IfFileExists{inter.sty}{
+    \RequirePackage[sfdefault]{inter}
+  }{
+    \IfFileExists{lato.sty}{
+      \RequirePackage[default]{lato}
+    }{
+      \RequirePackage[scaled=0.92]{helvet}
+      \renewcommand{\familydefault}{\sfdefault}
+    }
+  }
+  \IfFileExists{inconsolata.sty}{
+    \RequirePackage[scaled=0.88]{inconsolata}
+  }{
+    \RequirePackage{courier}
+  }
+\else
+  \RequirePackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \IfFontExistsTF{Plus Jakarta Sans}{
+    \newfontfamily\picdDisplayFont{Plus Jakarta Sans}
+  }{
+    \IfFontExistsTF{Inter}{
+      \newfontfamily\picdDisplayFont{Inter}
+    }{
+      \newcommand{\picdDisplayFont}{\sffamily}
+    }
+  }
+  \IfFontExistsTF{Inter}{
+    \setsansfont{Inter}[Scale=0.92]
+    \setmainfont{Inter}[Scale=0.92]
+  }{
+    \IfFontExistsTF{TeX Gyre Heros}{
+      \setsansfont{TeX Gyre Heros}[Scale=0.90]
+      \setmainfont{TeX Gyre Heros}[Scale=0.90]
+    }{}
+  }
+  \IfFontExistsTF{JetBrains Mono}{
+    \setmonofont{JetBrains Mono}[Scale=0.80]
+  }{
+    \IfFontExistsTF{DejaVu Sans Mono}{
+      \setmonofont{DejaVu Sans Mono}[Scale=0.80]
+    }{}
+  }
+\fi
+
+\providecommand{\picdDisplayFont}{\sffamily}
+
+% --- Geometria A4 Limpa e Generosa ------------------------------------------
+\RequirePackage[
+  a4paper,
+  left=14mm,
+  right=14mm,
+  top=11mm,
+  bottom=15mm,
+  footskip=6mm
+]{geometry}
+
+% --- Pacotes Estruturais & Visuais ------------------------------------------
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{colortbl}
+\RequirePackage{enumitem}
+\RequirePackage{ragged2e}
+\RequirePackage{calc}
+\RequirePackage{etoolbox}
+\RequirePackage{microtype}
+\RequirePackage{fancyhdr}
+\RequirePackage{tikz}
+\RequirePackage[hidelinks]{hyperref}
+
+% --- Paleta Editorial PICD (sincronizada com front/src/index.css) -----------
+\definecolor{picdPaper}{HTML}{F7F8F6}
+\definecolor{picdPaperAlt}{HTML}{F0F2EE}
+\definecolor{picdSurface}{HTML}{FFFFFF}
+\definecolor{picdRule}{HTML}{E2E6E1}
+\definecolor{picdRuleStrong}{HTML}{CDD4CC}
+
+\definecolor{picdForest}{HTML}{122517}
+\definecolor{picdForestSoft}{HTML}{27402E}
+\definecolor{picdInkMuted}{HTML}{526357}
+\definecolor{picdInkSubtle}{HTML}{748479}
+
+\definecolor{picdEmerald}{HTML}{3AB4A0}
+\definecolor{picdEmeraldDeep}{HTML}{1E7A6B}
+\definecolor{picdEmeraldMid}{HTML}{2A9482}
+\definecolor{picdEmeraldLight}{HTML}{7CC8BA}
+\definecolor{picdEmeraldTint}{HTML}{EEF7F5}
+
+\definecolor{picdTerracotta}{HTML}{C85A32}
+
+% --- Ajustes Tipográficos Globais -------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\color{picdInkMuted}
+\linespread{1.15}
+
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\RaggedLeft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{Z}{>{\RaggedLeft\arraybackslash}X}
+
+% Lista minimalista com marcador esmeralda e termo-guia destacado
+\newlist{fsbullets}{itemize}{1}
+\setlist[fsbullets]{
+  leftmargin=1.05em,
+  itemsep=4.0pt,
+  topsep=2pt,
+  parsep=0pt,
+  before=\fontsize{7.5}{10.2}\selectfont\color{picdInkMuted}\RaggedRight,
+  label=\textcolor{picdEmeraldDeep}{\scriptsize$\bullet$}
+}
+
+\newcommand{\fsBulletLead}[1]{\textbf{\textcolor{picdEmeraldDeep}{#1}}~--~}
+
+% --- Faixa Inferior Full-Bleed (âncora visual editorial) --------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancyfoot[C]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Barra inferior full-bleed em Verde Floresta (#122517) + filete superior esmeralda
+    \fill[picdForest] (current page.south west) rectangle ([yshift=7.8mm]current page.south east);
+    \fill[picdEmerald] ([yshift=7.8mm]current page.south west) rectangle ([yshift=8.5mm]current page.south east);
+    % Metadados discretos alinhados às margens (14mm)
+    \node[anchor=west, inner sep=0pt] at ([xshift=14mm, yshift=3.9mm]current page.south west) {%
+      \texttt{\fontsize{6.6}{8}\selectfont\textcolor{picdEmerald}{\textbf{PICD}}}%
+      \textcolor{picdInkSubtle}{\;\textbar\;}%
+      \fontsize{6.6}{8}\selectfont\textcolor{picdRule}{Amazônia Legal (\fsPeriodo)\;\textbar\;BCB (MDCR · ESTBAN) · INPE (PRODES) · IBGE}%
+      \textcolor{picdInkSubtle}{\;\textbar\;}%
+      \texttt{\fontsize{6.3}{8}\selectfont\textcolor{picdEmeraldLight}{Sync \fsSnapshotDateShort\ (\fsDataHashShort)}}%
+    };
+    \node[anchor=east, inner sep=0pt] at ([xshift=-14mm, yshift=3.9mm]current page.south east) {%
+      \texttt{\fontsize{6.8}{8}\selectfont\textcolor{picdSurface}{\textbf{0\thepage\ / 02}}}%
+    };
+  \end{tikzpicture}%
+}
+
+% --- Filete Superior Editorial (barra sólida no topo do grid) ---------------
+\newcommand{\fsTopAccentBar}{%
+  \noindent{\color{picdForest}\rule{\textwidth}{2.8pt}}\par
+  \vspace{4.2mm}%
+}
+
+% --- Cabeçalho Aberto — Página 1 (Título Editorial + Autoria Científica) ----
+% Uso: \fsPageOneHeader{Título}{Período sobrescrito}{Bloco de autores}{Bloco direito}
+\newcommand{\fsAuthorBlock}[2]{%
+  {\fontsize{9.0}{11.0}\selectfont\bfseries\textcolor{picdEmeraldDeep}{#1}}\\[1.5pt]
+  {\fontsize{7.3}{9.2}\selectfont\itshape\textcolor{picdInkMuted}{#2}}%
+}
+
+\newcommand{\fsPageOneHeader}[4]{%
+  \fsTopAccentBar
+  \noindent
+  \begin{minipage}[t]{0.71\textwidth}
+    {\picdDisplayFont\fontsize{18.5}{21.2}\selectfont\bfseries\color{picdForest}#1%
+    \hspace{1.8mm}%
+    \raisebox{1.2ex}{\texttt{\fontsize{8.0}{9.0}\selectfont\bfseries\textcolor{picdEmeraldDeep}{#2}}}\par}%
+    \vspace{2.6mm}%
+    #3%
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[t]{0.27\textwidth}
+    \RaggedLeft
+    \vspace{1.2pt}%
+    {\fontsize{7.2}{10.2}\selectfont\color{picdEmeraldDeep}#4\par}
+  \end{minipage}%
+  \par\vspace{5.8mm}%
+}
+
+% --- Cabeçalho Compacto — Página 2 (mesma linguagem aberta) -----------------
+\newcommand{\fsPageTwoHeader}[3]{%
+  \fsTopAccentBar
+  \noindent
+  \begin{minipage}[b]{0.68\textwidth}
+    {\picdDisplayFont\fontsize{14.5}{16.5}\selectfont\bfseries\textcolor{picdForest}{#1}}%
+    \hspace{2mm}%
+    \raisebox{0.9ex}{\texttt{\fontsize{7.5}{8.5}\selectfont\bfseries\textcolor{picdEmeraldDeep}{#2}}}
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[b]{0.30\textwidth}
+    \RaggedLeft
+    {\fontsize{7.2}{9.2}\selectfont\textcolor{picdEmeraldDeep}{#3}}
+  \end{minipage}%
+  \par\vspace{1.8mm}%
+  \noindent{\color{picdRule}\rule{\textwidth}{0.6pt}}\par
+  \vspace{4.5mm}%
+}
+
+% --- Títulos de Seção Limpos (sem caixas, estilo editorial suíço) -----------
+\newcommand{\fsHeading}[1]{%
+  {\picdDisplayFont\fontsize{10.2}{12}\selectfont\bfseries\textcolor{picdForest}{#1}}\par
+  \vspace{1.6mm}%
+}
+
+\newcommand{\fsSubHeading}[1]{%
+  {\picdDisplayFont\fontsize{9.2}{11}\selectfont\bfseries\textcolor{picdForest}{#1}}\par
+  \vspace{1.4mm}%
+}
+
+% Tag discreta de slot (para planejamento antes de fechar a redação final)
+\newcommand{\fsSlotTag}[2]{%
+  {\texttt{\fontsize{6.2}{7.2}\selectfont\textcolor{picdInkSubtle}{[#1\;\textbar\;#2]}}}\par
+  \vspace{0.8mm}%
+}
+
+% --- Bloco de Destaque com Seta de Tendência --------------------------------
+% Uso: \fsTrendMetric{Título}{Seta}{Valor}{Rótulo 2 linhas}{Descrição}
+\newcommand{\fsTrendMetric}[5]{%
+  \fsHeading{#1}%
+  \noindent
+  \begin{minipage}[c]{0.60\linewidth}
+    {\picdDisplayFont\fontsize{15.2}{16.5}\selectfont\bfseries\textcolor{picdForest}{%
+      \textcolor{picdEmeraldDeep}{#2}\,#3%
+    }}
+  \end{minipage}%
+  \hfill%
+  \begin{minipage}[c]{0.38\linewidth}
+    \RaggedRight
+    {\fontsize{7.2}{8.8}\selectfont\bfseries\color{picdEmeraldDeep}#4\par}
+  \end{minipage}\par
+  \vspace{2.4mm}%
+  {\fontsize{7.6}{10.4}\selectfont\color{picdInkMuted}#5\par}%
+}
+
+% --- Pilha Vertical de KPIs (Coluna 1, delimitada por filetes horizontais) --
+\newcommand{\fsKpiStackBegin}{%
+  \noindent{\color{picdForest}\rule{\linewidth}{1.3pt}}\par
+  \vspace{3.0mm}%
+}
+\newcommand{\fsKpiStackItem}[2]{%
+  {\picdDisplayFont\fontsize{17.5}{19.5}\selectfont\bfseries\textcolor{picdForest}{#1}}\\[1.8pt]
+  {\fontsize{7.5}{9.2}\selectfont\textcolor{picdEmeraldDeep}{#2}}\par
+}
+\newcommand{\fsKpiDivider}{%
+  \vspace{2.6mm}%
+  \noindent{\color{picdRule}\rule{\linewidth}{0.55pt}}\par
+  \vspace{2.8mm}%
+}
+\newcommand{\fsKpiStackEnd}{%
+  \vspace{3.0mm}%
+  \noindent{\color{picdForest}\rule{\linewidth}{1.3pt}}\par
+  \vspace{5.5mm}%
+}
+
+% --- Bloco de Grande Indicador Lateral --------------------------------------
+\newcommand{\fsBigStat}[3]{%
+  \fsHeading{#1}%
+  {\picdDisplayFont\fontsize{17.5}{19.5}\selectfont\bfseries\textcolor{picdForest}{#2}}\\[2.5pt]
+  {\fontsize{7.6}{10.4}\selectfont\color{picdInkMuted}#3\par}%
+}
+
+% --- Inclusão Segura de Gráfico Vetorial (sem caixa pesada, fundo branco) ---
+% Uso: \fsFigureClean[largura]{caminho}{nota abaixo}{fonte}
+\newcommand{\fsFigureClean}[4][\linewidth]{%
+  \begin{center}
+    \vspace{-2mm}%
+    \IfFileExists{#2}{%
+      \includegraphics[width=#1]{#2}%
+    }{%
+      \begin{tikzpicture}
+        \draw[picdRuleStrong, dashed, line width=0.6pt, rounded corners=2pt]
+          (0,0) rectangle (\linewidth, 3.6cm);
+        \node[align=center, text width=0.85\linewidth] at (0.5\linewidth, 1.8cm) {%
+          \texttt{\fontsize{6.8}{8.5}\selectfont\textcolor{picdForest}{GRÁFICO VETORIAL PENDENTE}}\\
+          \texttt{\fontsize{6.2}{8}\selectfont\textcolor{picdEmeraldDeep}{#2}}\\
+          {\fontsize{6.5}{8}\selectfont\textcolor{picdInkSubtle}{Execute \texttt{python fact\_sheet/scripts/build.py}}}%
+        };
+      \end{tikzpicture}%
+    }%
+    \vspace{-2.5mm}%
+  \end{center}
+  \ifstrempty{#3}{}{%
+    {\centering\fontsize{6.8}{8.6}\selectfont\textcolor{picdInkSubtle}{#3}\par}%
+  }%
+  \ifstrempty{#4}{}{%
+    \vspace{0.5mm}%
+    {\texttt{\fontsize{5.8}{7.0}\selectfont\textcolor{picdInkSubtle}{Fonte: #4}}\par}%
+  }%
+}
+
+% --- Estilo Padronizado de Tabelas Minimalistas (booktabs) ------------------
+\newcommand{\fsTableSetup}{%
+  \fontsize{7.0}{8.8}\selectfont
+  \renewcommand{\arraystretch}{1.22}
+  \setlength{\tabcolsep}{3.4pt}
+  \arrayrulecolor{picdRuleStrong}
+}
+
+% --- Fallbacks de Macros (sobrescritos por data/generated/metrics.tex) ------
+\providecommand{\fsPeriodo}{2013--2023}
+\providecommand{\fsCiclosProdes}{2014--2023}
+\providecommand{\fsSnapshotDateShort}{YYYY-MM-DD}
+\providecommand{\fsBuildDatePt}{pendente}
+\providecommand{\fsDataHashShort}{00000000}
+\providecommand{\fsMunicipiosTotalAL}{772}
+\providecommand{\fsMunicipiosAtivosMDCR}{769}
+\providecommand{\fsMunicipiosAtivosESTBAN}{427}
+\providecommand{\fsMdcrVolumeBi}{384,51}
+\providecommand{\fsMdcrContratosTotal}{2.074.576}
+\providecommand{\fsMdcrContratosMilhoes}{2,07}
+\providecommand{\fsMdcrExpGtZeroPct}{98,5\%}
+\providecommand{\fsMdcrExpGeDezPct}{57,5\%}
+\providecommand{\fsMdcrExpGeCinquentaPct}{14,7\%}
+\providecommand{\fsMdcrExpRelPct}{45,8\%}
+\providecommand{\fsMdcrExpTrienioPct}{84,6\%}
+\providecommand{\fsEstbanExpGtZeroPct}{97,4\%}
+\providecommand{\fsEstbanExpGeDezPct}{46,8\%}
+\providecommand{\fsEstbanExpRelPct}{38,5\%}
+\providecommand{\fsEstbanExpGeCinquentaPct}{12,4\%}
+\providecommand{\fsSensGeDezDesmPct}{91,0\%}
+\providecommand{\fsSensGeDezContratosPct}{47,5\%}
+\providecommand{\fsEstbanSaldoUltimoAnoBi}{101,24}
+\providecommand{\fsEstbanAgenciasUltimoAno}{1.572}
+\providecommand{\fsEstbanMunsUltimoAno}{347}
+\providecommand{\fsProdesUltimoAno}{2023}
+\providecommand{\fsProdesDesmUltimoAnoKm}{13.261}
+\providecommand{\fsProdesDesmAcumuladoPeriodoKm}{132.594}
+\providecommand{\fsParetoTopDezDesmPct}{21,3\%}
+\providecommand{\fsParetoTopCinquentaDesmPct}{47,3\%}
+\providecommand{\fsParetoTopCinquentaCredPct}{51,4\%}
+\providecommand{\fsParetoTopCemDesmPct}{63,3\%}
+\providecommand{\fsParetoTopCemCredPct}{71,8\%}
+\providecommand{\fsFontesLivresPrimeiroAnoPct}{11,7\%}
+\providecommand{\fsFontesLivresUltimoAnoPct}{51,1\%}
+\providecommand{\fsFontesLivresDeltaPP}{+39,4\,p.p.}
+\providecommand{\fsLcaLivreUltimoAnoPct}{29,8\%}
+\providecommand{\fsLcaLivreExpGeDezPct}{55,0\%}
+\providecommand{\fsOutrasLivresExpGeDezPct}{55,5\%}
+\providecommand{\fsCpiCarPct}{36,0\%}
+\providecommand{\fsCpiRecentePct}{17,0\%}
+\providecommand{\fsCpiGlebaPct}{7,0\%}
+\providecommand{\fsCoopPartPeriodoPct}{14,5\%}
+\providecommand{\fsCoopPartUltimoAnoPct}{12,5\%}
+\providecommand{\fsCoopTotalInstituicoes}{264}
+\providecommand{\fsBancosPublicosMdcrPeriodoPct}{65,5\%}
+\providecommand{\fsBancosPublicosMdcrUltimoAnoPct}{66,3\%}
+\providecommand{\fsBancosPrivadosMdcrPeriodoPct}{20,0\%}
+\providecommand{\fsBancosPublicosEstbanPct}{89,1\%}
+\providecommand{\fsBancosPublicosEstbanExpGeDezPct}{48,4\%}
+\providecommand{\fsBancosPrivadosEstbanExpGeDezPct}{33,6\%}
+\providecommand{\fsBasaEstbanExpGeDezPct}{67,3\%}
+\providecommand{\fsBbEstbanExpGeDezPct}{47,0\%}
+\providecommand{\fsEvoFirstDesmKm}{9.971}
+\providecommand{\fsEvoPeakDesmAno}{2022}
+\providecommand{\fsEvoPeakDesmKm}{17.909}
+\providecommand{\fsEvoMinExpGeDezPct}{53,1\%}
+\providecommand{\fsEvoMinExpGeDezAno}{2018}
+\providecommand{\fsEvoMaxExpGeDezPct}{63,9\%}
+\providecommand{\fsEvoMaxExpGeDezAno}{2015}
+\providecommand{\fsEvoLastExpGeDezPct}{58,0\%}
+\providecommand{\fsEvoFirstExpGeCinquentaPct}{9,8\%}
+\providecommand{\fsEvoLastExpGeCinquentaPct}{17,6\%}
+\providecommand{\fsEvoFirstVolBi}{22,8}
+\providecommand{\fsEvoLastVolBi}{77,5}
+\providecommand{\fsAgrExpGeCinquentaPct}{13,8\%}
+\providecommand{\fsPecExpGeCinquentaPct}{16,0\%}
+\providecommand{\fsAgrExpRelPct}{43,9\%}
+\providecommand{\fsPecExpRelPct}{48,4\%}
+\providecommand{\fsPronafPartContratosPct}{68,7\%}
+\providecommand{\fsPronafExpGeCinquentaPct}{20,7\%}
+\providecommand{\fsEmpresarialTicketMil}{673}
+\providecommand{\fsPronafTicketMil}{26}
+\providecommand{\fsFaixasGtQuinhentosVolPct}{69,7\%}
+\providecommand{\fsFaixasGtQuinhentosQtdPct}{7,5\%}
+\providecommand{\fsCerradoPartMdcrPct}{48,0\%}
+\providecommand{\fsCerradoExpRelPct}{48,8\%}
+\providecommand{\fsAmazoniaExpRelPct}{43,3\%}
+\providecommand{\fsCerradoNMuns}{265}

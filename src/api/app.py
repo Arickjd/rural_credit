@@ -12,6 +12,9 @@ Expõe:
 - ``GET  /v1/exposicao``             -> exposição do crédito rural ao desmatamento (com ``agrupar_por``)
 - ``GET  /v1/sensibilidade``         -> matriz de sensibilidade sob múltiplos limiares PRODES
 - ``GET  /v1/instituicoes``          -> ranking e exposição por banco (públicos vs. privados)
+- ``GET/POST /mcp`` (e ``/api/mcp``) -> servidor MCP remoto (JSON-RPC 2.0 sobre HTTP) com acesso
+                                        somente leitura ao PostgreSQL (``core.*`` / ``marts.*``),
+                                        análises MDCR × ESTBAN × PRODES e LLM-Wiki
 
 As rotas ``/v1/...`` também ficam acessíveis sob ``/api/v1/...`` para integração
 direta com o proxy ``/api`` do frontend Vite em desenvolvimento.
@@ -29,12 +32,20 @@ from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from src.api.agent import generate_agent_plan, load_ai_config, plan_local_fallback
 from src.api.data_routes import build_data_routes
 from src.db import get_repository, reset_repository
+from src.mcp_server import (
+    MCP_TOOLS,
+    PROTOCOL_VERSION as MCP_PROTOCOL_VERSION,
+    SERVER_NAME as MCP_SERVER_NAME,
+    SERVER_VERSION as MCP_SERVER_VERSION,
+    handle_jsonrpc_message,
+)
+from src.wiki import get_wiki_store, reset_wiki_store
 
 
 @asynccontextmanager
@@ -43,6 +54,7 @@ async def lifespan(_: Starlette) -> AsyncIterator[None]:
         yield
     finally:
         reset_repository()
+        reset_wiki_store()
 
 
 async def health(_: Request) -> JSONResponse:
@@ -52,6 +64,16 @@ async def health(_: Request) -> JSONResponse:
     except Exception as exc:
         db_health = {"backend": "unconfigured", "status": "error", "ready": False, "details": {"error": str(exc)}}
 
+    try:
+        wiki_idx = get_wiki_store().get_index_payload()
+        wiki_info = {
+            "ready": wiki_idx["totalPages"] > 0,
+            "totalPages": wiki_idx["totalPages"],
+            "totalGraphEdges": wiki_idx["totalGraphEdges"],
+        }
+    except Exception as exc:
+        wiki_info = {"ready": False, "error": str(exc)}
+
     return JSONResponse(
         {
             "ok": True,
@@ -59,8 +81,111 @@ async def health(_: Request) -> JSONResponse:
             "model": cfg.model if cfg.configured else "local-parser",
             "providerHost": cfg.host if cfg.configured else "local",
             "database": db_health,
+            "wiki": wiki_info,
         }
     )
+
+
+async def wiki_index(_: Request) -> JSONResponse:
+    return JSONResponse(get_wiki_store().get_index_payload())
+
+
+async def wiki_search(request: Request) -> JSONResponse:
+    query = request.query_params.get("q", "").strip()
+    if not query:
+        return JSONResponse({"error": "Parâmetro de query 'q' obrigatório."}, status_code=400)
+    try:
+        top_k = max(1, min(int(request.query_params.get("top_k", "4")), 10))
+    except ValueError:
+        return JSONResponse({"error": "Parâmetro 'top_k' deve ser inteiro."}, status_code=400)
+    hits = get_wiki_store().search(query, top_k=top_k, expand_links=True)
+    return JSONResponse({"query": query, "totalResultados": len(hits), "resultados": [h.to_dict() for h in hits]})
+
+
+async def wiki_page(request: Request) -> JSONResponse:
+    slug = str(request.path_params.get("slug", "")).strip()
+    page = get_wiki_store().get_page(slug)
+    if page is None:
+        return JSONResponse({"error": f"Página da wiki não encontrada: '{slug}'."}, status_code=404)
+    return JSONResponse(page.to_full_dict())
+
+
+async def wiki_lint(_: Request) -> JSONResponse:
+    report = get_wiki_store().lint()
+    return JSONResponse(report.to_dict(), status_code=200 if report.ok else 422)
+
+
+def _build_wiki_routes(prefix: str) -> list[Route]:
+    base = prefix.rstrip("/")
+    return [
+        Route(f"{base}/wiki/index", wiki_index, methods=["GET"]),
+        Route(f"{base}/wiki/search", wiki_search, methods=["GET"]),
+        Route(f"{base}/wiki/page/{{slug:str}}", wiki_page, methods=["GET"]),
+        Route(f"{base}/wiki/lint", wiki_lint, methods=["GET"]),
+    ]
+
+
+async def mcp_info(_: Request) -> JSONResponse:
+    """Metadados de descoberta do endpoint MCP remoto (JSON-RPC 2.0 sobre HTTP)."""
+    return JSONResponse(
+        {
+            "server": MCP_SERVER_NAME,
+            "version": MCP_SERVER_VERSION,
+            "protocolVersion": MCP_PROTOCOL_VERSION,
+            "transport": "streamable-http",
+            "toolsCount": len(MCP_TOOLS),
+            "tools": [t["name"] for t in MCP_TOOLS],
+        }
+    )
+
+
+async def mcp_rpc(request: Request) -> Response:
+    """Endpoint MCP remoto (JSON-RPC 2.0) compatível com requisições unitárias e em lote."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": "JSON inválido no corpo da requisição MCP."},
+            },
+            status_code=400,
+        )
+
+    if isinstance(payload, list):
+        responses = []
+        for item in payload:
+            if isinstance(item, dict):
+                resp = handle_jsonrpc_message(item)
+                if resp is not None:
+                    responses.append(resp)
+            else:
+                responses.append(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32600, "message": "Item inválido no lote JSON-RPC."},
+                    }
+                )
+        if not responses:
+            return Response(status_code=202)
+        return JSONResponse(responses)
+
+    if not isinstance(payload, dict):
+        return JSONResponse(
+            {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Requisição JSON-RPC deve ser um objeto ou lista."},
+            },
+            status_code=400,
+        )
+
+    resp = handle_jsonrpc_message(payload)
+    if resp is None:
+        return Response(status_code=202)
+    return JSONResponse(resp)
 
 
 async def agent_plan(request: Request) -> JSONResponse:
@@ -93,8 +218,14 @@ async def agent_plan(request: Request) -> JSONResponse:
 routes = [
     Route("/api/health", health, methods=["GET"]),
     Route("/api/agent/plan", agent_plan, methods=["POST"]),
+    Route("/mcp", mcp_info, methods=["GET"]),
+    Route("/mcp", mcp_rpc, methods=["POST"]),
+    Route("/api/mcp", mcp_info, methods=["GET"]),
+    Route("/api/mcp", mcp_rpc, methods=["POST"]),
     *build_data_routes("/v1"),
     *build_data_routes("/api/v1"),
+    *_build_wiki_routes("/v1"),
+    *_build_wiki_routes("/api/v1"),
 ]
 
 middleware = [
