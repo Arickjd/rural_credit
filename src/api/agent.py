@@ -21,11 +21,16 @@ import httpx
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError
 
+from src.wiki import get_wiki_store
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
 PRODES_JSON_PATH = PROJECT_ROOT / "front" / "public" / "data" / "prodes_amazonia_legal.json"
 ESTBAN_JSON_PATH = PROJECT_ROOT / "front" / "public" / "data" / "estban_amazonia_legal.json"
+MDCR_ANALYTICS_JSON_PATH = (
+    PROJECT_ROOT / "front" / "public" / "data" / "mdcr_analytics_amazonia_legal.json"
+)
 
 VALID_UFS: dict[str, str] = {
     "AC": "Acre",
@@ -59,10 +64,21 @@ VALID_UFS: dict[str, str] = {
 
 AMAZONIA_LEGAL_UFS = {"AC", "AM", "AP", "MA", "MT", "PA", "RO", "RR", "TO"}
 
+AnalyticsTab = Literal[
+    "pareto",
+    "sensibilidade",
+    "finalidade",
+    "porte",
+    "instituicoes",
+    "fontes_bioma",
+]
+
 ActionName = Literal[
     "set_layer",
     "set_prodes_metric",
     "set_estban_metric",
+    "set_mdcr_metric",
+    "set_mdcr_filter",
     "set_bank_filter",
     "set_exposure_threshold",
     "select_state",
@@ -70,22 +86,25 @@ ActionName = Literal[
     "set_year",
     "play_timeline",
     "recenter",
+    "open_analytics",
+    "close_analytics",
 ]
 
 
 class AgentStep(BaseModel):
     action: ActionName
     label: str = Field(min_length=1, max_length=90)
-    layer: Literal["none", "prodes", "estban"] | None = None
-    metric: Literal["inc", "acum", "pct", "saldo", "exposicao", "pctRural"] | None = None
-    filter: Literal["todos", "publico", "privado"] | None = None
-    threshold: Literal["gt0", "ge10", "ge50"] | None = None
+    layer: Literal["none", "prodes", "estban", "mdcr"] | None = None
+    metric: Literal["inc", "acum", "pct", "saldo", "exposicao", "pctRural", "volume", "pecuaria"] | None = None
+    filter: Literal["todos", "publico", "privado", "custeio", "investimento", "agricola", "pecuaria"] | None = None
+    threshold: Literal["gt0", "ge10", "ge50", "pct025"] | None = None
     uf: str | None = None
     enabled: bool | None = None
     year: int | None = None
     startYear: int | None = None
     endYear: int | None = None
     speed: Literal[1, 2] | None = None
+    tab: AnalyticsTab | None = None
 
 
 class AgentPlanResponse(BaseModel):
@@ -94,6 +113,7 @@ class AgentPlanResponse(BaseModel):
     reply: str
     steps: list[AgentStep] = Field(default_factory=list)
     followUps: list[str] = Field(default_factory=list)
+    wikiSources: list[str] = Field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -176,9 +196,75 @@ def _load_grounding_facts() -> str:
         except Exception:
             pass
 
+    if MDCR_ANALYTICS_JSON_PATH.exists():
+        try:
+            mdcr = json.loads(MDCR_ANALYTICS_JSON_PATH.read_text(encoding="utf-8"))
+            meta = mdcr.get("meta", {})
+            marcos = {m["k"]: m for m in mdcr.get("pareto", {}).get("marcos", [])}
+            sens = {s["id"]: s for s in mdcr.get("sensibilidade", [])}
+            lines.append(
+                f"- MDCR Amazônia Legal (fluxo contratado no município do empreendimento, ciclos PRODES 2014–2023): "
+                f"R$ {meta.get('mdcrVolumeProdes1423Bi')} bi em {meta.get('mdcrContratosProdes1423'):,} contratos "
+                f"({meta.get('municipiosAtivosMDCR')}/{meta.get('municipiosTotalAL')} mun. ativos vs. "
+                f"{meta.get('municipiosAtivosESTBAN')}/{meta.get('municipiosTotalAL')} na ESTBAN)."
+            )
+            if "ge10" in sens and "pct025" in sens and "ge50" in sens:
+                lines.append(
+                    f"- Sensibilidade MDCR vs. ESTBAN (2014–2023): "
+                    f">0 km² = {sens['gt0']['mdcrValorExpostoPct']}% MDCR / {sens['gt0']['estbanSaldoExpostoPct']}% ESTBAN; "
+                    f">=10 km² (principal, captura {sens['ge10']['desmatamentoCapturadoPct']}% do desmatamento) = "
+                    f"{sens['ge10']['mdcrValorExpostoPct']}% MDCR / {sens['ge10']['estbanSaldoExpostoPct']}% ESTBAN; "
+                    f">=0,25% área (relativo) = {sens['pct025']['mdcrValorExpostoPct']}% MDCR / {sens['pct025']['estbanSaldoExpostoPct']}% ESTBAN; "
+                    f">=50 km² = {sens['ge50']['mdcrValorExpostoPct']}% MDCR / {sens['ge50']['estbanSaldoExpostoPct']}% ESTBAN."
+                )
+            if 10 in marcos and 50 in marcos and 100 in marcos and 200 in marcos:
+                lines.append(
+                    f"- Curva de Pareto (772 mun., 2014–2023): "
+                    f"Top 10 = {marcos[10]['credExpPct']}% créd. exposto / {marcos[10]['desmPct']}% desmat.; "
+                    f"Top 50 = {marcos[50]['credExpPct']}% / {marcos[50]['desmPct']}%; "
+                    f"Top 100 = {marcos[100]['credExpPct']}% / {marcos[100]['desmPct']}%; "
+                    f"Top 200 = {marcos[200]['credExpPct']}% / {marcos[200]['desmPct']}%."
+                )
+            fin = mdcr.get("finalidadeAtividade", {})
+            fins_str = ", ".join(
+                f"{f['finalidade']} (R$ {f['volumeBi']} bi, {f['expGe10Pct']}% >=10 km²)"
+                for f in fin.get("finalidades", [])
+            )
+            ativs_str = ", ".join(
+                f"{a['atividade']} (R$ {a['volumeBi']} bi, {a['expGe10Pct']}% >=10 km², {a['expPct025Pct']}% >=0,25% área)"
+                for a in fin.get("atividades", [])
+            )
+            if fins_str:
+                lines.append(f"- Finalidade (MDCR 2014–2023): {fins_str}. Atividade: {ativs_str}.")
+            porte_str = ", ".join(
+                f"{p['grupo']} ({p['partVolumePct']}% vol., {p['expGe10Pct']}% >=10 km²)"
+                for p in mdcr.get("porteFaixa", {}).get("gruposPorte", [])
+            )
+            if porte_str:
+                lines.append(f"- Porte (MDCR 2014–2023): {porte_str}.")
+            ifs_str = ", ".join(
+                f"{g['grupo']} ({g['part1323Pct']}% acum., {g['part2013Pct']}% em 2013 -> {g['part2023Pct']}% em 2023)"
+                for g in mdcr.get("instituicoes", {}).get("mdcrGruposIf9Ufs", [])
+            )
+            if ifs_str:
+                lines.append(f"- Instituições MDCR (9 UFs, inclui cooperativas ausentes na ESTBAN): {ifs_str}.")
+            fb = mdcr.get("fontesBiomas", {})
+            fontes_str = ", ".join(
+                f"{r['regime']} ({r['part2014Pct']}% em 2014 -> {r['part2023Pct']}% em 2023, {r['expGe10Pct']}% >=10 km²)"
+                for r in fb.get("regimesFonte", [])[:3]
+            )
+            biomas_str = ", ".join(
+                f"{b['bioma']} ({b['partMdcrPct']}% créd., {b['partDesmPct']}% desmat., {b['expGe10Pct']}% >=10 km²)"
+                for b in fb.get("biomas", [])[:2]
+            )
+            if fontes_str:
+                lines.append(f"- Fontes (brecha CMN 5.193/2024): {fontes_str}. Biomas AL: {biomas_str}.")
+        except Exception:
+            pass
+
     lines.append(
         "- Referência CPI (2024): 36% do crédito subsidiado com CAR (2020-2024) em imóveis com desmatamento "
-        "PRODES 2009-2023 (nível imóvel CAR, diferente de estoque municipal na agência ESTBAN)."
+        "PRODES 2009-2023 (17% por CAR vs. 7% por gleba em 2020-2023 — nível imóvel, diferente de estoque/fluxo municipal)."
     )
     return "\n".join(lines)
 
@@ -193,22 +279,37 @@ Seu papel é operar o painel interativo de forma visível (o front-end moverá u
 
 ### Ações válidas que você pode retornar em `steps` (em ordem lógica de execução):
 1. {{"action": "set_highlight_amazonia", "enabled": true|false, "label": "Destacar Amazônia Legal"}}
-2. {{"action": "set_layer", "layer": "prodes"|"estban"|"none", "label": "Ativar Desmatamento PRODES"}}
+2. {{"action": "set_layer", "layer": "prodes"|"estban"|"mdcr"|"none", "label": "Ativar Crédito Rural · MDCR"}}
+   - `prodes`: desmatamento anual/acumulado (772 mun.); `estban`: saldo em agências bancárias (~347 mun.); `mdcr`: fluxo contratado no município do empreendimento (769 mun., 2014–2023).
 3. {{"action": "set_prodes_metric", "metric": "inc"|"acum"|"pct", "label": "Selecionar incremento anual"}}
    - Use apenas quando a camada ativa for "prodes". `inc` = 2014–2023; `acum` e `pct` = 2013–2023.
 4. {{"action": "set_estban_metric", "metric": "saldo"|"exposicao"|"pctRural", "label": "Selecionar Exposição × PRODES"}}
    - Use apenas quando a camada ativa for "estban". `exposicao` = 2014–2023; `saldo` e `pctRural` = 2013–2023.
-5. {{"action": "set_bank_filter", "filter": "todos"|"publico"|"privado", "label": "Filtrar bancos privados"}}
+5. {{"action": "set_mdcr_metric", "metric": "volume"|"exposicao"|"pecuaria", "label": "Selecionar Exposição × PRODES (MDCR)"}}
+   - Use apenas quando a camada ativa for "mdcr" (ciclos PRODES 2014–2023).
+6. {{"action": "set_mdcr_filter", "filter": "todos"|"custeio"|"investimento"|"agricola"|"pecuaria", "label": "Filtrar Pecuária (MDCR)"}}
+   - Use apenas na camada "mdcr" (para `volume` ou `exposicao`).
+7. {{"action": "set_bank_filter", "filter": "todos"|"publico"|"privado", "label": "Filtrar bancos privados"}}
    - Use apenas na camada "estban" (para `saldo` ou `exposicao`).
-6. {{"action": "set_exposure_threshold", "threshold": "gt0"|"ge10"|"ge50", "label": "Aplicar limiar ≥ 50 km²"}}
-   - Use apenas na camada "estban" com métrica `exposicao`.
-7. {{"action": "select_state", "uf": "PA"|"MT"|"MA"|...|null, "label": "Aproximar no Pará (PA)"}}
+8. {{"action": "set_exposure_threshold", "threshold": "gt0"|"ge10"|"ge50"|"pct025", "label": "Aplicar limiar ≥ 50 km²"}}
+   - Use na camada "estban" (`gt0`|"ge10"|"ge50") ou "mdcr" (inclui `pct025` = ≥ 0,25% da área municipal) com métrica `exposicao`.
+9. {{"action": "select_state", "uf": "PA"|"MT"|"MA"|...|null, "label": "Aproximar no Pará (PA)"}}
    - Sigla de 2 letras de uma UF brasileira, ou `null` para visão da Amazônia Legal / Brasil.
-8. {{"action": "set_year", "year": 2013..2023, "label": "Selecionar ano 2022"}}
-   - Use apenas com camada "prodes" ou "estban" ativa.
-9. {{"action": "play_timeline", "startYear": 2014, "endYear": 2023, "speed": 1|2, "label": "Reproduzir evolução 2014–2023"}}
+10. {{"action": "set_year", "year": 2013..2023, "label": "Selecionar ano 2022"}}
+   - Use apenas com camada "prodes", "estban" ou "mdcr" (2014–2023) ativa.
+11. {{"action": "play_timeline", "startYear": 2014, "endYear": 2023, "speed": 1|2, "label": "Reproduzir evolução 2014–2023"}}
    - Use quando o usuário pedir "evolução", "ao longo do tempo", "animação" ou "play".
-10. {{"action": "recenter", "label": "Centralizar mapa"}}
+12. {{"action": "recenter", "label": "Centralizar mapa"}}
+13. {{"action": "open_analytics", "tab": "pareto"|"sensibilidade"|"finalidade"|"porte"|"instituicoes"|"fontes_bioma", "label": "Abrir Curva de Pareto"}}
+    - Abre a janela do Estúdio Analítico sob demanda dentro da plataforma na aba exata:
+      * `pareto`: Curva de Pareto (concentração do crédito exposto vs. desmatamento) e Top 15 municípios;
+      * `sensibilidade`: 7 critérios de exposição, comparação MDCR vs. ESTBAN vs. CPI (36%) e banda anual;
+      * `finalidade`: Custeio, Investimento, Agrícola vs. Pecuária e top produtos financiados;
+      * `porte`: Pronaf, Pronamp, Linhas Verdes ABC/Renovagro, Empresarial e faixas de valor;
+      * `instituicoes`: Bancos na ESTBAN + avanço das cooperativas revelado pelo MDCR;
+      * `fontes_bioma`: Escalada das fontes não controladas/LCA (brecha CMN 5.193) e Bioma Amazônia vs. Cerrado.
+14. {{"action": "close_analytics", "label": "Fechar Estúdio Analítico"}}
+    - Fecha a janela do Estúdio Analítico e volta ao mapa.
 
 ### Regras obrigatórias:
 - Responda EXCLUSIVAMENTE com um objeto JSON válido (sem markdown extra fora do JSON) no formato:
@@ -218,7 +319,7 @@ Seu papel é operar o painel interativo de forma visível (o front-end moverá u
     "followUps": ["Sugestão curta 1", "Sugestão curta 2"]
   }}
 - Retorne no máximo 6 passos em `steps`, sempre na ordem correta: primeiro `set_layer`, depois métrica/filtros, depois `select_state`, depois `set_year` ou `play_timeline`.
-- Se o usuário fizer uma pergunta puramente conceitual (ex.: diferença entre ESTBAN e CPI, ou o que é incremento anual), retorne `"steps": []` e responda tecnicamente em `reply`.
+- Se o usuário fizer uma pergunta puramente conceitual, metodológica, regulatória ou sobre a literatura (ex.: diferença entre ESTBAN e CPI, o que é incremento anual, falácia ecológica, Res. CMN 5.193, Assunção et al. 2020, Ruggiero et al. 2026), retorne `"steps": []` e responda tecnicamente em `reply` fundamentando-se no bloco **Conhecimento verificado recuperado da LLM Wiki** quando fornecido.
 - Se o usuário pedir dados que ainda não estão no painel (ex.: embargos IBAMA por imóvel CAR), explique a limitação honestamente e proponha a visualização mais próxima disponível.
 """
 
@@ -295,6 +396,122 @@ def plan_local_fallback(message: str, state: dict[str, Any]) -> AgentPlanRespons
     norm = _strip_accents(message)
     steps: list[AgentStep] = []
 
+    wants_close_analytics = any(
+        k in norm for k in ("fechar janela", "fechar modal", "fechar estudio", "fechar pareto", "voltar ao mapa")
+    )
+    if wants_close_analytics:
+        return AgentPlanResponse(
+            mode="local",
+            model="local-parser",
+            reply="Fechei o Estúdio Analítico e retornei à visualização principal do mapa.",
+            steps=[AgentStep(action="close_analytics", label="Fechar Estúdio Analítico")],
+            followUps=[
+                "Abrir Curva de Pareto e mostrar concentração do crédito exposto",
+                "Mostrar exposição do crédito rural (≥ 50 km²) no Pará em 2022",
+            ],
+        )
+
+    analytics_tab: AnalyticsTab | None = None
+    if any(k in norm for k in ("pareto", "concentrac", "top 10", "top 50", "top 100", "top 15")):
+        analytics_tab = "pareto"
+    elif any(k in norm for k in ("mdcr", "cpi", "36%", "0,25", "0.25", "janela", "comparar base", "sensibilidade completa")):
+        analytics_tab = "sensibilidade"
+    elif any(k in norm for k in ("finalidade", "custeio", "investimento", "comercializ", "industrializ", "pecuar", "agricol", "produto", "bovino", "soja")):
+        analytics_tab = "finalidade"
+    elif any(k in norm for k in ("porte", "pronaf", "pronamp", "renovagro", "faixa de valor", "empresarial")):
+        analytics_tab = "porte"
+    elif any(k in norm for k in ("cooperativ", "sicredi", "sicoob", "segmento", "fatia de mercado")):
+        analytics_tab = "instituicoes"
+    elif any(k in norm for k in ("lca", "fonte livre", "fontes livres", "nao controlada", "5.193", "5193", "cerrado", "bioma")):
+        analytics_tab = "fontes_bioma"
+
+    wants_mdcr_map_early = any(
+        k in norm for k in ("camada mdcr", "mdcr no mapa", "fluxo mdcr", "empreendimento")
+    ) or (
+        "mdcr" in norm
+        and "estban" not in norm
+        and "cpi" not in norm
+        and (_detect_uf(norm) is not None or bool(re.search(r"\b20(1[4-9]|2[0-3])\b", norm)) or "mapa" in norm)
+    )
+
+    if analytics_tab is not None and not wants_mdcr_map_early:
+        tab_info: dict[AnalyticsTab, tuple[str, str, list[str]]] = {
+            "pareto": (
+                "Abrir Curva de Pareto",
+                "Abri a Curva de Pareto (2014–2023): os Top 50 municípios (6,5% da Amazônia Legal) concentram 51,4% do crédito MDCR exposto (≥ 10 km²) e 47,3% do desmatamento; os Top 100 concentram 71,8% do crédito exposto e 63,3% do desmatamento.",
+                ["prodes-amazonia-legal", "resposta-central-case-2013-2023"],
+            ),
+            "sensibilidade": (
+                "Abrir Sensibilidade MDCR vs. ESTBAN",
+                "Abri a comparação MDCR (empreendimento, 769 mun.) vs. ESTBAN (agência, 427 mun.) em 7 critérios de sensibilidade frente à referência da CPI (36% no CAR): em ≥ 10 km²/ano, o MDCR marca 57,5% contra 46,8% na ESTBAN, capturando 91,0% do desmatamento.",
+                ["exposicao-municipal-vs-car", "confronto-plataforma-vs-cpi"],
+            ),
+            "finalidade": (
+                "Abrir Finalidade & Produtos",
+                "Abri a análise de Finalidade, Atividade e Produtos (MDCR 2014–2023): Custeio (59,3%) e Investimento (57,8%) lideram em ≥ 10 km²; no critério relativo (≥ 0,25% área), Pecuária (48,4%) supera Agrícola (43,9%).",
+                ["mdcr-sicor-bcb", "resposta-central-case-2013-2023"],
+            ),
+            "porte": (
+                "Abrir Porte & Faixas de Valor",
+                "Abri Porte e Faixas de Valor: o crédito empresarial sem programa concentra 73,4% do volume (R$ 282,22 bi; 57,7% exposto), Pronaf responde por 9,7% (55,2% exposto) e Linhas Verdes ABC/Renovagro (2,0%) atuam em 62,7% de municípios expostos.",
+                ["programas-porte-produtor", "exposicao-municipal-vs-car"],
+            ),
+            "instituicoes": (
+                "Abrir Bancos & Cooperativas",
+                "Abri a comparação institucional ESTBAN × MDCR: no MDCR (9 UFs), bancos públicos respondem por 65,5%, privados por 20,0% e cooperativas por 14,5% — fatia crescente invisível no balancete por agência da ESTBAN.",
+                ["instituicoes-financeiras", "estban-bcb"],
+            ),
+            "fontes_bioma": (
+                "Abrir Fontes LCA & Biomas",
+                "Abri Fontes de Recursos e Biomas: fontes não controladas/LCA saltaram de 11,7% (2014) para 51,1% (2023), ficando fora das travas PRODES da Res. CMN 5.193/2024; o Cerrado na Amazônia Legal concentra 48,0% do crédito e 32,4% do desmatamento.",
+                ["ponto-cego-lca-recursos-livres", "fronteiras-amazonicas-c1-c5", "regulacao-cmn-mcr"],
+            ),
+        }
+        lbl, rpl, w_srcs = tab_info[analytics_tab]
+        return AgentPlanResponse(
+            mode="local",
+            model="local-parser",
+            reply=rpl,
+            steps=[AgentStep(action="open_analytics", tab=analytics_tab, label=lbl)],
+            followUps=[
+                "Comparar exposição MDCR vs. ESTBAN e referência da CPI (36%)",
+                "Mostrar avanço das fontes livres/LCA e cooperativas na Amazônia Legal",
+            ],
+            wikiSources=w_srcs,
+        )
+
+    # Perguntas puramente conceituais, metodológicas ou sobre a literatura (sem pedido de mapa)
+    wants_map_action = any(
+        k in norm
+        for k in (
+            "mostrar", "mostre", "exibir", "exiba", "abrir", "abra", "aproximar", "focar",
+            "filtrar", "aplicar", "ativar", "reproduzir", "play", "anim", "mapa", "selecionar",
+        )
+    )
+    is_conceptual = any(
+        k in norm
+        for k in (
+            "o que e", "o que sao", "o que diz", "por que", "porque", "explique", "diferenca",
+            "angelsen", "kaimowitz", "assuncao", "ruggiero", "pfaff", "faria", "falacia",
+            "causalidade", "2sls", "shift-share", "shift share", "borlaug", "jevons",
+            "3.545", "3545", "5.081", "5081", "ratio bias", "embargo", "gleba", "ipca",
+        )
+    )
+    if is_conceptual and not wants_map_action:
+        wiki_reply, wiki_sources = get_wiki_store().answer_conceptual_query(message)
+        if wiki_reply:
+            return AgentPlanResponse(
+                mode="local",
+                model="local-wiki",
+                reply=wiki_reply,
+                steps=[],
+                followUps=[
+                    "Abrir Sensibilidade MDCR vs. ESTBAN e referência da CPI (36%)",
+                    "Abrir Fontes LCA & Biomas no Estúdio Analítico",
+                ],
+                wikiSources=wiki_sources,
+            )
+
     wants_prodes = any(k in norm for k in ("prodes", "desmat", "corte raso", "florest"))
     wants_estban = any(
         k in norm for k in ("estban", "credito", "banco", "agencia", "expos", "carteira", "financi")
@@ -330,8 +547,85 @@ def plan_local_fallback(message: str, state: dict[str, Any]) -> AgentPlanRespons
         )
 
     # Decide camada
-    layer: Literal["prodes", "estban", "none"] = state.get("activeLayer", "none")
-    if wants_estban or wants_exposure:
+    wants_mdcr_map = any(k in norm for k in ("camada mdcr", "mdcr no mapa", "fluxo mdcr", "empreendimento")) or (
+        "mdcr" in norm and (uf is not None or target_year is not None or "mapa" in norm)
+    )
+    layer: Literal["prodes", "estban", "mdcr", "none"] = state.get("activeLayer", "none")
+    if wants_mdcr_map:
+        layer = "mdcr"
+        steps.append(
+            AgentStep(
+                action="set_layer",
+                layer="mdcr",
+                label="Ativar Crédito Rural · MDCR",
+            )
+        )
+        if wants_exposure:
+            steps.append(
+                AgentStep(
+                    action="set_mdcr_metric",
+                    metric="exposicao",
+                    label="Selecionar Exposição × PRODES (MDCR)",
+                )
+            )
+            if "0,25" in norm or "0.25" in norm or "relativ" in norm:
+                steps.append(
+                    AgentStep(
+                        action="set_exposure_threshold",
+                        threshold="pct025",
+                        label="Aplicar limiar ≥ 0,25% área",
+                    )
+                )
+            elif "50" in norm or "critico" in norm or "severo" in norm:
+                steps.append(
+                    AgentStep(
+                        action="set_exposure_threshold",
+                        threshold="ge50",
+                        label="Aplicar limiar ≥ 50 km²",
+                    )
+                )
+            elif "> 0" in norm or ">0" in norm:
+                steps.append(
+                    AgentStep(
+                        action="set_exposure_threshold",
+                        threshold="gt0",
+                        label="Aplicar limiar > 0 km²",
+                    )
+                )
+            else:
+                steps.append(
+                    AgentStep(
+                        action="set_exposure_threshold",
+                        threshold="ge10",
+                        label="Aplicar limiar ≥ 10 km²",
+                    )
+                )
+        elif "% pecuaria" in norm or "participacao pecuaria" in norm:
+            steps.append(
+                AgentStep(
+                    action="set_mdcr_metric",
+                    metric="pecuaria",
+                    label="Selecionar % Pecuária no Fluxo",
+                )
+            )
+        else:
+            steps.append(
+                AgentStep(
+                    action="set_mdcr_metric",
+                    metric="volume",
+                    label="Selecionar Fluxo Contratado MDCR",
+                )
+            )
+
+        if "custeio" in norm:
+            steps.append(AgentStep(action="set_mdcr_filter", filter="custeio", label="Filtrar Custeio"))
+        elif "investimento" in norm:
+            steps.append(AgentStep(action="set_mdcr_filter", filter="investimento", label="Filtrar Investimento"))
+        elif "pecuaria" in norm:
+            steps.append(AgentStep(action="set_mdcr_filter", filter="pecuaria", label="Filtrar Pecuária"))
+        elif "agricola" in norm:
+            steps.append(AgentStep(action="set_mdcr_filter", filter="agricola", label="Filtrar Agrícola"))
+    elif wants_estban or wants_exposure:
         layer = "estban"
         steps.append(
             AgentStep(
@@ -486,19 +780,33 @@ def plan_local_fallback(message: str, state: dict[str, Any]) -> AgentPlanRespons
             )
 
     if not steps:
+        wiki_reply, wiki_sources = get_wiki_store().answer_conceptual_query(message)
+        if wiki_reply:
+            return AgentPlanResponse(
+                mode="local",
+                model="local-wiki",
+                reply=wiki_reply,
+                steps=[],
+                followUps=[
+                    "Abrir Sensibilidade MDCR vs. ESTBAN e referência da CPI (36%)",
+                    "Mostrar exposição do crédito rural (≥ 50 km²) no Pará em 2022",
+                ],
+                wikiSources=wiki_sources,
+            )
         return AgentPlanResponse(
             mode="local",
             model="local-parser",
             reply=(
                 "Posso operar o mapa para explorar desmatamento (PRODES 2013–2023), crédito rural por "
-                "agência (ESTBAN), exposição ao desmatamento por limiar (>0, ≥10, ≥50 km²) e filtros "
-                "por estado ou tipo de banco. Experimente uma das sugestões abaixo."
+                "agência (ESTBAN), exposição ao desmatamento por limiar (>0, ≥10, ≥50 km²), abrir o "
+                "Estúdio Analítico (Pareto, MDCR, Finalidade, Porte, Cooperativas, LCA) e responder "
+                "dúvidas sobre a literatura e regulação via LLM Wiki."
             ),
             steps=[],
             followUps=[
                 "Mostrar exposição do crédito rural (≥ 50 km²) no Pará em 2022",
                 "Evolução do desmatamento PRODES (2014–2023) em Mato Grosso",
-                "Comparar bancos privados na Amazônia Legal em 2023",
+                "O que diz Ruggiero (2026) sobre fronteiras C1–C5?",
             ],
         )
 
@@ -542,15 +850,16 @@ async def generate_agent_plan(
             messages.append({"role": role, "content": str(content)[:1200]})
 
     state_summary = json.dumps(state, ensure_ascii=False)
-    messages.append(
-        {
-            "role": "user",
-            "content": (
-                f"Estado atual do painel: {state_summary}\n\n"
-                f"Solicitação do usuário: {message}"
-            ),
-        }
+    wiki_context, wiki_sources = get_wiki_store().retrieve_context(
+        message, max_pages=3, max_chars=3400
     )
+    user_parts = [f"Estado atual do painel: {state_summary}"]
+    if wiki_context:
+        user_parts.append(
+            f"### Conhecimento verificado recuperado da LLM Wiki (fontes: {', '.join(wiki_sources)}):\n{wiki_context}"
+        )
+    user_parts.append(f"Solicitação do usuário: {message}")
+    messages.append({"role": "user", "content": "\n\n".join(user_parts)})
 
     url = f"{cfg.base_url}/chat/completions"
     headers = {
@@ -598,4 +907,5 @@ async def generate_agent_plan(
         reply=reply,
         steps=steps,
         followUps=follow_ups,
+        wikiSources=wiki_sources,
     )

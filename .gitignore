@@ -31,3 +31,5 @@ credentials*.json
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+notebooks/excluido.ipynb

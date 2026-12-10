@@ -1,0 +1,13 @@
+# Configuração latexmk para o Fact Sheet PICD
+# Mantém arquivos auxiliares isolados em build/.
+# Nota: $jobname não é fixado neste arquivo para que o LaTeX Workshop (VS Code)
+# localize build/main.pdf automaticamente; scripts/build.py passa
+# -jobname=fact_sheet_picd explicitamente e copia o PDF final para output/.
+
+$out_dir = 'build';
+$aux_dir = 'build';
+$pdf_mode = 1; # 1 = pdflatex
+$interaction = 'nonstopmode';
+$halt_on_error = 1;
+
+$clean_ext = 'synctex.gz fls fdb_latexmk xdv run.xml bbl nav snm';

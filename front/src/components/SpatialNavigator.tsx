@@ -12,8 +12,8 @@ interface SpatialNavigatorProps {
 
 const ITEMS: Array<{ id: SectionId; index: string; label: string }> = [
   { id: "inicio", index: "00", label: "Início" },
-  { id: "dados", index: "01", label: "Dados & API" },
-  { id: "conhecimento", index: "02", label: "Wiki & Fact Sheet" },
+  { id: "dados", index: "01", label: "Banco & API" },
+  { id: "conhecimento", index: "02", label: "Fact Sheet & Wiki" },
 ]
 
 export function SpatialNavigator({
