@@ -1,0 +1,96 @@
+# ==============================================================================
+# PICD — Stack Completa para Coolify (Docker Compose)
+#
+# Serviços orquestrados:
+#   - postgres : PostgreSQL 16 (core 3NF + marts SQL + role picd_ro somente leitura)
+#   - api      : Backend Starlette/Uvicorn (REST v1 + Agente IA + MCP /mcp + Wiki)
+#   - web      : Frontend React 19/Vite servido por Nginx com proxy para /api, /v1 e /mcp
+#
+# No Coolify:
+#   1. Crie um recurso "Docker Compose" apontando para este repositório e branch.
+#   2. Associe o domínio principal ao serviço `web` (porta 80).
+#      (Opcional: associe um subdomínio `api.<dominio>` ao serviço `api`, porta 8000.)
+#   3. Configure POSTGRES_PASSWORD, POSTGRES_RO_PASSWORD e AI_API_KEY nas Environment Variables.
+# ==============================================================================
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: docker/postgres/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-picd}
+      POSTGRES_USER: ${POSTGRES_USER:-picd}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-picd_change_me}
+      POSTGRES_RO_USER: ${POSTGRES_RO_USER:-picd_ro}
+      POSTGRES_RO_PASSWORD: ${POSTGRES_RO_PASSWORD:-picd_ro_change_me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-picd} -d ${POSTGRES_DB:-picd}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_BACKEND: ${DATABASE_BACKEND:-auto}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-picd}:${POSTGRES_PASSWORD:-picd_change_me}@postgres:5432/${POSTGRES_DB:-picd}
+      DATABASE_RO_URL: postgresql+psycopg://${POSTGRES_RO_USER:-picd_ro}:${POSTGRES_RO_PASSWORD:-picd_ro_change_me}@postgres:5432/${POSTGRES_DB:-picd}
+      DATABASE_SCHEMA: ${DATABASE_SCHEMA:-marts}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-5}
+      DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-10}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-}
+      API_WORKERS: ${API_WORKERS:-2}
+      AI_API_BASE_URL: ${AI_API_BASE_URL:-https://api.deepseek.com/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+      args:
+        VITE_API_ORIGIN: ${VITE_API_ORIGIN:-}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_MCP_HTTP_URL: ${VITE_MCP_HTTP_URL:-}
+        VITE_PUBLIC_APP_URL: ${VITE_PUBLIC_APP_URL:-}
+        VITE_GITHUB_URL: ${VITE_GITHUB_URL:-https://github.com/arickjurdan/fork_rural_credit}
+        VITE_GIT_BRANCH: ${VITE_GIT_BRANCH:-feat/interface}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-api:8000}
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:

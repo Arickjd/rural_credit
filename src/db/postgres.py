@@ -195,6 +195,18 @@ class PostgresRepository(RuralCreditRepository):
                 "SELECT extversion FROM pg_extension WHERE extname = 'postgis'",
                 {},
             )
+            populated = False
+            municipios_count = 0
+            try:
+                cnt_row = self._fetch_one(
+                    f"SELECT COUNT(*)::bigint AS total FROM {self._tbl('dim_municipio')}",
+                    {},
+                )
+                municipios_count = int(cnt_row["total"]) if cnt_row and cnt_row.get("total") else 0
+                populated = municipios_count > 0
+            except Exception:
+                populated = False
+
             return BackendHealth(
                 backend=self.backend_name,
                 status="ok",
@@ -203,6 +215,8 @@ class PostgresRepository(RuralCreditRepository):
                     "schema": self._schema,
                     "database": row["db"] if row else None,
                     "postgisVersion": postgis["extversion"] if postgis else None,
+                    "populated": populated,
+                    "municipiosCount": municipios_count,
                 },
             )
         except Exception as exc:

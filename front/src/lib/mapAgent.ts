@@ -1,3 +1,4 @@
+import { CONFIG } from "@/config"
 import { BRAZIL_STATES } from "@/data/brazilStates"
 import type { EstbanBankFilter, EstbanMetric, ExposureThreshold } from "@/lib/estban"
 import type {
@@ -470,7 +471,7 @@ export async function checkAgentBackendHealth(): Promise<AgentBackendHealth> {
   try {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 2500)
-    const res = await fetch("/api/health", { signal: controller.signal })
+    const res = await fetch(`${CONFIG.links.apiOrigin}/api/health`, { signal: controller.signal })
     window.clearTimeout(timer)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as {
@@ -504,7 +505,7 @@ export async function requestAgentPlan(
   try {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 35_000)
-    const res = await fetch("/api/agent/plan", {
+    const res = await fetch(`${CONFIG.links.apiOrigin}/api/agent/plan`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message, state, history, sessionId }),

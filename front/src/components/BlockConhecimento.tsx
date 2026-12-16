@@ -266,7 +266,7 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
                 </>
               ) : (
                 <a
-                  href={`${CONFIG.links.githubUrl}/tree/main/fact_sheet`}
+                  href={`${CONFIG.links.githubUrl}/tree/${CONFIG.links.gitBranch}/fact_sheet`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-[3px] border border-forest bg-forest px-4 py-2.5 text-xs font-medium text-white transition-colors duration-150 ease-editorial hover:bg-forest-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
@@ -298,7 +298,7 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
               )}
 
               <a
-                href={`${CONFIG.links.githubUrl}/tree/main/fact_sheet`}
+                href={`${CONFIG.links.githubUrl}/tree/${CONFIG.links.gitBranch}/fact_sheet`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 px-1.5 py-2 font-mono text-[11px] text-ink-muted transition-colors hover:text-forest"
@@ -509,7 +509,7 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
               ) : null}
 
               <a
-                href={hasWikiUrl ? CONFIG.links.wikiUrl : `${CONFIG.links.githubUrl}/tree/main/wiki`}
+                href={hasWikiUrl ? CONFIG.links.wikiUrl : `${CONFIG.links.githubUrl}/tree/${CONFIG.links.gitBranch}/wiki`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(

@@ -49,6 +49,7 @@ def validate_schema_name(schema: str) -> str:
 class DatabaseSettings:
     backend: BackendKind = "auto"
     database_url: str | None = None
+    database_ro_url: str | None = None
     database_schema: str = "marts"
     pool_size: int = 5
     max_overflow: int = 10
@@ -71,6 +72,13 @@ class DatabaseSettings:
                 "database_url",
                 normalize_postgres_url(cleaned) if cleaned else None,
             )
+        if self.database_ro_url is not None:
+            cleaned_ro = self.database_ro_url.strip() or None
+            object.__setattr__(
+                self,
+                "database_ro_url",
+                normalize_postgres_url(cleaned_ro) if cleaned_ro else None,
+            )
         if self.pool_size < 1:
             raise DatabaseConfigurationError("DATABASE_POOL_SIZE deve ser >= 1.")
         if self.max_overflow < 0:
@@ -87,6 +95,7 @@ class DatabaseSettings:
             )
 
         raw_url = os.getenv("DATABASE_URL")
+        raw_ro_url = os.getenv("DATABASE_RO_URL")
         schema = os.getenv("DATABASE_SCHEMA", "marts")
         pool_size = int(os.getenv("DATABASE_POOL_SIZE", "5"))
         max_overflow = int(os.getenv("DATABASE_MAX_OVERFLOW", "10"))
@@ -102,6 +111,7 @@ class DatabaseSettings:
         return cls(
             backend=raw_backend,  # type: ignore[arg-type]
             database_url=raw_url,
+            database_ro_url=raw_ro_url,
             database_schema=schema,
             pool_size=pool_size,
             max_overflow=max_overflow,

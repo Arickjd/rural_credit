@@ -1,0 +1,39 @@
+# Controle de versão e segredos
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.secrets
+credentials*.json
+
+# Documentos internos, apresentações e notebooks
+GITIGNORE/
+slides/
+notebooks/
+images/
+fact_sheet/output/
+
+# Dados brutos locais (carregados no PostgreSQL via COPY / túnel SSH)
+data/raw/
+data/interim/
+
+# Python / Node caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+front/node_modules/
+front/dist/
+front/.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
