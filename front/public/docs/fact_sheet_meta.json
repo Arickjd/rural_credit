@@ -1,0 +1,12 @@
+{
+  "file": "docs/fact_sheet_picd.pdf",
+  "generatedAtUtc": "2026-12-10T14:22:17Z",
+  "buildDatePt": "10/dez/2026",
+  "dataHashShort": "28a94771",
+  "period": {
+    "calendarStart": 2013,
+    "calendarEnd": 2023,
+    "prodesStart": 2014,
+    "prodesEnd": 2023
+  }
+}

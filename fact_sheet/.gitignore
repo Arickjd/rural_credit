@@ -1,0 +1,21 @@
+# Artefatos temporários de compilação LaTeX
+build/*
+!build/.gitkeep
+
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.xdv
+
+# Prévias PNG locais geradas via pdftoppm (o PDF final pode ser versionado ou publicado em front/public/docs/)
+output/preview-*.png
+
+# Cache Python
+scripts/__pycache__/
+*.pyc

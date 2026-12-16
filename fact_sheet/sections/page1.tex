@@ -1,0 +1,158 @@
+% !TEX root = ../main.tex
+% ============================================================================
+% sections/page1.tex — Página 1 (Grade Suíça Editorial de 3 Colunas)
+%
+% Estrutura visual:
+%   1. Filete superior + Título aberto com período sobrescrito + Autoria + Metadados
+%   2. Faixa superior assimétrica:
+%        - Esquerda (~65%): Panorama Executivo (resposta central ao case)
+%        - Direita  (~31%): Destaque de Tendência (Avanço das Fontes Livres/LCA)
+%   3. Grade de 3 colunas com respiro editorial:
+%        - Col 1 (~29%): Pilha de 4 KPIs (filetes horizontais) + Escopo & Premissas
+%        - Col 2 (~34%): Universo de Crédito · Sensibilidade · Evolução Temporal
+%        - Col 3 (~31%): Estoque ESTBAN + Rosca por Finalidade + Recursos Livres/LCA
+% ============================================================================
+
+% --- 1. Cabeçalho Aberto ----------------------------------------------------
+\fsPageOneHeader
+  {Crédito Rural e Desmatamento\\na Amazônia Legal}
+  {\fsPeriodo}
+  {\fsAuthorBlock
+    {Arick Jurdan dos Reis\textsuperscript{1}}
+    {\textsuperscript{1}\,Universidade Federal do Rio de Janeiro (UFRJ)}}
+  {PICD · Dados Abertos\\
+   BCB (MDCR · ESTBAN) · INPE · IBGE\\
+   Atualizado em \fsBuildDatePt}
+
+% --- 2. Faixa Superior Assimétrica (2/3 Visão Geral + 1/3 Destaque) ---------
+\noindent
+\begin{minipage}[t]{0.645\textwidth}
+  \fsHeading{Panorama Executivo}
+  {\fontsize{7.7}{10.7}\selectfont\color{picdInkMuted}%
+    Entre os ciclos PRODES \textbf{\fsCiclosProdes}, o desmatamento por corte raso na Amazônia Legal
+    acumulou \textbf{\fsProdesDesmAcumuladoPeriodoKm\ km\textsuperscript{2}} nos \textbf{\fsMunicipiosTotalAL}
+    municípios da região. No mesmo período, o crédito rural contratado (\textbf{MDCR/BCB}) somou
+    \textbf{R\$\,\fsMdcrVolumeBi\ bilhões} (valores nominais) em \textbf{\fsMdcrContratosMilhoes\ milhões}
+    de contratos (\textbf{\fsMunicipiosAtivosMDCR} municípios ativos), com \textbf{\fsMdcrExpGeDezPct} do
+    volume (\textbf{\fsSensGeDezContratosPct} dos contratos) destinados a municípios acima do limiar principal
+    de desmatamento recente (\ensuremath{\ge}\,10 km\textsuperscript{2}/ano, que concentra
+    \textbf{\fsSensGeDezDesmPct} do corte raso). No saldo bancário por agência (\textbf{ESTBAN}), a
+    exposição equivalente é de \textbf{\fsEstbanExpGeDezPct}. Trata-se de um diagnóstico descritivo de
+    \textbf{exposição territorial de carteira} -- não de prova causal.\par%
+  }
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.315\textwidth}
+  \fsTrendMetric
+    {Avanço das Fontes Livres}
+    {\ensuremath{\uparrow}}
+    {\fsFontesLivresDeltaPP}
+    {Recursos Não\\Controlados}
+    {Salto de \textbf{\fsFontesLivresPrimeiroAnoPct} (2014) para \textbf{\fsFontesLivresUltimoAnoPct}
+     (\fsProdesUltimoAno), puxado pela \textbf{LCA Livre} (\textbf{\fsLcaLivreUltimoAnoPct}),
+     operando fora das travas PRODES da Res.\ CMN 5.193/2024.}
+\end{minipage}
+
+\vspace{5.5mm}
+
+% --- 3. Corpo Principal — Grade Suíça de 3 Colunas --------------------------
+\noindent
+% ========================= COLUNA 1 (Esquerda) ==============================
+\begin{minipage}[t]{0.29\textwidth}
+  % Pilha de 4 KPIs automatizados (100% dirigidos por metrics.tex)
+  \fsKpiStackBegin
+    \fsKpiStackItem{\fsMdcrExpGeDezPct}{Exposição MDCR (\ensuremath{\ge}\,10 km\textsuperscript{2}/ano)}
+    \fsKpiDivider
+    \fsKpiStackItem{R\$\,\fsMdcrVolumeBi\,bi}{Volume MDCR (\fsCiclosProdes, nominal)}
+    \fsKpiDivider
+    \fsKpiStackItem{\fsParetoTopCinquentaDesmPct}{Desmatamento nos Top 50 mun.}
+    \fsKpiDivider
+    \fsKpiStackItem{\fsMdcrContratosTotal}{Contratos analisados (AL)}
+  \fsKpiStackEnd
+
+  % Bloco inferior de bullets com termo-guia destacado
+  \fsHeading{Escopo \& Premissas}
+  \begin{fsbullets}
+    \item \fsBulletLead{Recorte}Série auditada nos \textbf{\fsMunicipiosTotalAL} municípios da Amazônia
+      Legal (9 UFs, com 181 mun.\ do MA), alinhada ao ciclo PRODES (ago/$t{-}1$ a jul/$t$), abrangendo
+      Amazônia, Cerrado e Pantanal.
+    \item \fsBulletLead{Exposição}Critério principal de \textbf{\ensuremath{\ge}\,10 km\textsuperscript{2}/ano},
+      confrontado com 6 réguas alternativas (limiares absolutos, taxa relativa e janela de 3 anos).
+    \item \fsBulletLead{Leitura}Mede \textbf{risco geográfico agregado} de carteira; não comprova
+      causalidade nem ilegalidade no imóvel (Angelsen \& Kaimowitz, 1999; Ruggiero et al., 2026).
+  \end{fsbullets}
+\end{minipage}%
+\hfill%
+% ========================== COLUNA 2 (Centro) ===============================
+\begin{minipage}[t]{0.335\textwidth}
+  \fsHeading{Universo de Crédito}
+  {\fontsize{7.55}{10.4}\selectfont\color{picdInkMuted}%
+    O pipeline integra duas bases oficiais complementares do Banco Central, construídas por código do
+    dado bruto ao painel. O \textbf{MDCR/SICOR v2} é a base principal: mede o \textbf{fluxo anual}
+    contratado no município do empreendimento em \textbf{\fsMunicipiosAtivosMDCR} municípios, cobrindo
+    fontes controladas e livres, bancos e cooperativas. A \textbf{ESTBAN} mede o \textbf{estoque
+    contábil} de fechamento (dezembro) no município da agência bancária em \textbf{\fsEstbanMunsUltimoAno}
+    municípios-polo (\fsProdesUltimoAno; \fsMunicipiosAtivosESTBAN\ no período), excluindo cooperativas.
+    Por terem unidades distintas, \textbf{fluxo e estoque nunca devem ser somados} nem agregados entre
+    anos no caso da ESTBAN.\par%
+  }
+
+  \vspace{4.8mm}
+
+  \fsHeading{Definição \& Sensibilidade}
+  {\fontsize{7.55}{10.4}\selectfont\color{picdInkMuted}%
+    A parcela exposta depende diretamente da régua de desmatamento recente. No MDCR, varia de
+    \textbf{\fsMdcrExpGtZeroPct} sob \ensuremath{>}\,0 km\textsuperscript{2}/ano (critério pouco
+    discriminante) para \textbf{\fsMdcrExpGeDezPct} sob \textbf{\ensuremath{\ge}\,10 km\textsuperscript{2}/ano}
+    (que capta \fsSensGeDezDesmPct\ do corte raso em 34,8\% dos municípios-ano), \textbf{\fsMdcrExpRelPct}
+    no corte relativo (\ensuremath{\ge}\,0,25\% da área municipal/ano) e \textbf{\fsMdcrExpGeCinquentaPct}
+    no corte severo (\ensuremath{\ge}\,50 km\textsuperscript{2}). A diferença acima da ESTBAN
+    (\fsEstbanExpGeDezPct) decorre do alcance do MDCR em municípios de fronteira sem agência física.\par%
+  }
+
+  \vspace{4.8mm}
+
+  \fsHeading{Evolução Temporal (\fsCiclosProdes)}
+  {\fontsize{7.55}{10.4}\selectfont\color{picdInkMuted}%
+    O corte raso anual avançou de \textbf{\fsEvoFirstDesmKm\ km\textsuperscript{2}} (2014) ao pico de
+    \textbf{\fsEvoPeakDesmKm\ km\textsuperscript{2}} (\fsEvoPeakDesmAno), recuando para
+    \textbf{\fsProdesDesmUltimoAnoKm\ km\textsuperscript{2}} (\fsProdesUltimoAno). A parcela MDCR
+    exposta (\ensuremath{\ge}\,10 km\textsuperscript{2}) manteve-se persistentemente alta entre
+    \textbf{\fsEvoMinExpGeDezPct} (\fsEvoMinExpGeDezAno) e \textbf{\fsEvoMaxExpGeDezPct}
+    (\fsEvoMaxExpGeDezAno), fechando \fsProdesUltimoAno\ em \textbf{\fsEvoLastExpGeDezPct}. Já no corte
+    severo (\ensuremath{\ge}\,50 km\textsuperscript{2}), subiu de \textbf{\fsEvoFirstExpGeCinquentaPct}
+    para \textbf{\fsEvoLastExpGeCinquentaPct}, indicando maior concentração nos grandes polos de
+    desmatamento (fluxo nominal de R\$\,\fsEvoFirstVolBi\ bi a R\$\,\fsEvoLastVolBi\ bi).\par%
+  }
+\end{minipage}%
+\hfill%
+% ========================= COLUNA 3 (Direita) ===============================
+\begin{minipage}[t]{0.315\textwidth}
+  % Bloco 1 — Grande indicador superior (ESTBAN)
+  \fsBigStat
+    {Estoque ESTBAN (\fsProdesUltimoAno)}
+    {R\$\,\fsEstbanSaldoUltimoAnoBi\,bi}
+    {Saldo rural de fechamento (dez/\fsProdesUltimoAno) em \textbf{\fsEstbanAgenciasUltimoAno} agências
+     (\fsEstbanMunsUltimoAno\ municípios); bancos públicos detêm \textbf{\fsBancosPublicosEstbanPct} e a
+     exposição \ensuremath{\ge}\,10 km\textsuperscript{2} é de \textbf{\fsEstbanExpGeDezPct}.}
+
+  \vspace{4.8mm}
+
+  % Bloco 2 — Gráfico de Rosca Vetorial + Legenda 2 colunas
+  \fsHeading{Composição por Finalidade}
+  \fsFigureClean[\linewidth]
+    {charts/generated/fig_donut_finalidade.pdf}
+    {(\% do volume MDCR · Ciclos \fsCiclosProdes)}
+    {BCB/MDCR v2 (pipeline PICD)}
+
+  \vspace{4.5mm}
+
+  % Bloco 3 — Grande indicador inferior (Fontes Livres)
+  \fsBigStat
+    {Recursos Livres (\fsProdesUltimoAno)}
+    {\fsFontesLivresUltimoAnoPct}
+    {Parcela contratada em fontes não controladas no último ciclo (LCA Livre:
+     \textbf{\fsLcaLivreUltimoAnoPct}), exibindo exposição \ensuremath{\ge}\,10 km\textsuperscript{2} de
+     \textbf{\fsLcaLivreExpGeDezPct} (LCA) a \textbf{\fsOutrasLivresExpGeDezPct} (outras livres) --
+     brecha regulatória crítica da Res.\ CMN 5.193.}
+\end{minipage}

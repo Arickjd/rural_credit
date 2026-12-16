@@ -1,0 +1,38 @@
+% ============================================================================
+% main.tex — Fact Sheet Executivo Automatizado do PICD (2 páginas A4)
+%
+% Arquitetura orientada a dados:
+%   1. Pipeline de dados atualiza data/marts/ e front/public/data/*.json
+%   2. fact_sheet/scripts/build.py regenera:
+%        - data/generated/metrics.tex      (macros numéricas formatadas PT-BR)
+%        - data/generated/tables/*.tex     (tabelas booktabs sincronizadas)
+%        - charts/generated/*.pdf          (gráficos vetoriais na paleta PICD)
+%   3. LaTeX compila main.tex -> output/fact_sheet_picd.pdf (exatas 2 páginas)
+% ============================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{styles/picd-factsheet}
+
+% Carrega macros numéricas e metadados de snapshot gerados pelo pipeline Python
+\InputIfFileExists{data/generated/metrics.tex}{}{%
+  \typeout{[PICD WARN] data/generated/metrics.tex nao encontrado; usando valores fallback.}
+}
+
+\hypersetup{
+  pdftitle={Crédito Rural e Desmatamento na Amazônia Legal},
+  pdfauthor={Arick Jurdan dos Reis (UFRJ)},
+  pdfsubject={Exposição municipal do crédito rural (MDCR/ESTBAN) ao desmatamento recente (PRODES)},
+  pdfkeywords={crédito rural, desmatamento, Amazônia Legal, PRODES, MDCR, ESTBAN, finanças sustentáveis}
+}
+
+\begin{document}
+
+% --- Página 1: Diagnóstico Central, Sensibilidade & Concentração Espacial ---
+\input{sections/page1.tex}
+
+\clearpage
+
+% --- Página 2: Heterogeneidade, Confronto CPI & Limitações ------------------
+\input{sections/page2.tex}
+
+\end{document}

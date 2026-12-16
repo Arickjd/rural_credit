@@ -7,6 +7,8 @@ transporte HTTP (Starlette), permitindo reuso e testes diretos sem servidor.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import json
+from pathlib import Path
 from typing import Any
 
 from src.db import (
@@ -22,6 +24,24 @@ from src.db import (
     RuralCreditRepository,
     get_repository,
 )
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MDCR_ANALYTICS_PATH = (
+    PROJECT_ROOT / "front" / "public" / "data" / "mdcr_analytics_amazonia_legal.json"
+)
+_MDCR_ANALYTICS_CACHE: dict[str, Any] | None = None
+
+
+def load_mdcr_analytics() -> dict[str, Any]:
+    global _MDCR_ANALYTICS_CACHE
+    if _MDCR_ANALYTICS_CACHE is not None:
+        return _MDCR_ANALYTICS_CACHE
+    if not MDCR_ANALYTICS_PATH.exists():
+        raise DatabaseConnectionError(
+            "Payload analítico MDCR ausente. Execute: python -m src.transform.mdcr_marts"
+        )
+    _MDCR_ANALYTICS_CACHE = json.loads(MDCR_ANALYTICS_PATH.read_text(encoding="utf-8"))
+    return _MDCR_ANALYTICS_CACHE
 
 
 def _parse_int(params: Mapping[str, str], key: str, default: int | None = None) -> int | None:
@@ -298,5 +318,101 @@ def handle_query_instituicoes(
         )
         page = _resolve_repo(repo).query_instituicoes(filtros)
         return 200, page.to_dict()
+    except Exception as exc:
+        return _error_response(exc)
+
+
+# ---------------------------------------------------------------------------
+# Handlers analíticos integrados MDCR × ESTBAN × PRODES (Pareto, Finalidade, Porte, LCA)
+# ---------------------------------------------------------------------------
+
+
+_SECTION_KEY_MAP: dict[str, str] = {
+    "pareto": "pareto",
+    "sensibilidade": "sensibilidade",
+    "comparacao": "sensibilidade",
+    "evolucao": "evolucaoAnual",
+    "finalidade": "finalidadeAtividade",
+    "porte": "porteFaixa",
+    "instituicoes": "instituicoes",
+    "fontes_bioma": "fontesBiomas",
+}
+
+
+def handle_analytics_resumo(params: Mapping[str, str]) -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        secao = (params.get("secao") or "").strip().lower()
+        if not secao:
+            return 200, data
+        if secao not in _SECTION_KEY_MAP:
+            raise QueryValidationError(
+                f"Seção analítica inválida: '{secao}'. Opções: {sorted(_SECTION_KEY_MAP)}"
+            )
+        target_key = _SECTION_KEY_MAP[secao]
+        return 200, {"meta": data["meta"], "secao": secao, "dados": data[target_key]}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+def handle_analytics_pareto(params: Mapping[str, str]) -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        top_n = _parse_int(params, "top_n", default=15) or 15
+        if not (1 <= top_n <= 15):
+            raise QueryValidationError("top_n deve estar entre 1 e 15.")
+        pareto = data["pareto"]
+        return 200, {
+            "meta": data["meta"],
+            "totalMunicipios": pareto["totalMunicipios"],
+            "marcos": pareto["marcos"],
+            "curva": pareto["curva"],
+            "topCreditoExposto": pareto["top15CreditoExposto"][:top_n],
+            "topDesmatamento": pareto["top15Desmatamento"][:top_n],
+        }
+    except Exception as exc:
+        return _error_response(exc)
+
+
+def handle_analytics_comparacao() -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        return 200, {
+            "meta": data["meta"],
+            "sensibilidade": data["sensibilidade"],
+            "evolucaoAnual": data["evolucaoAnual"],
+        }
+    except Exception as exc:
+        return _error_response(exc)
+
+
+def handle_analytics_finalidade() -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        return 200, {"meta": data["meta"], **data["finalidadeAtividade"]}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+def handle_analytics_porte() -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        return 200, {"meta": data["meta"], **data["porteFaixa"]}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+def handle_analytics_instituicoes_mdcr() -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        return 200, {"meta": data["meta"], **data["instituicoes"]}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+def handle_analytics_fontes_biomas() -> tuple[int, dict[str, Any]]:
+    try:
+        data = load_mdcr_analytics()
+        return 200, {"meta": data["meta"], **data["fontesBiomas"]}
     except Exception as exc:
         return _error_response(exc)

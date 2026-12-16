@@ -1,7 +1,7 @@
--- =============================================================================
+  
 -- PICD — Schema Analítico PostgreSQL / PostGIS (Camada Marts / Gold)
 -- Compatível com src/db/postgres.py (PostgresRepository)
--- =============================================================================
+  
 -- Nota PostGIS: descomente a extensão e a coluna `geom` abaixo caso deseje
 -- armazenar geometrias municipais (SIRGAS 2000 / EPSG:4674) diretamente no banco.
 -- CREATE EXTENSION IF NOT EXISTS postgis;

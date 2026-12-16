@@ -1,0 +1,927 @@
+{
+  "meta": {
+    "totalPages": 20,
+    "totalGraphEdges": 123,
+    "lintOk": true,
+    "brokenLinks": 0,
+    "orphanPages": 0,
+    "byType": {
+      "concept": 5,
+      "entity": 6,
+      "source": 7,
+      "synthesis": 2
+    },
+    "updated": "2026-12-10"
+  },
+  "pages": [
+    {
+      "slug": "confronto-plataforma-vs-cpi",
+      "title": "Confronto Plataforma Municipal vs. Referência da CPI (36%)",
+      "type": "synthesis",
+      "path": "wiki/syntheses/confronto-plataforma-vs-cpi.md",
+      "aliases": [
+        "confronto cpi",
+        "diferenca cpi 36",
+        "comparacao cpi",
+        "escala municipal vs car"
+      ],
+      "tags": [
+        "sintese",
+        "cpi",
+        "confronto",
+        "metodologia",
+        "escala"
+      ],
+      "sources": [
+        "MANUAL.md",
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "references/04_2024-07_mourao_et_al_car_a_car_credito_rural_desmatamento.pdf",
+        "references/06_2024-12_souza_et_al_credit_where_its_due.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2024",
+        "mdcr-sicor-bcb",
+        "estban-bcb",
+        "ponto-cego-lca-recursos-livres",
+        "exposicao-municipal-vs-car",
+        "estoque-vs-fluxo",
+        "resposta-central-case-2013-2023"
+      ],
+      "backlinks": [
+        "exposicao-municipal-vs-car",
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2024",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Confronto Metodológico: Plataforma PICD (Municipal) vs. Referência da CPI (`36%`)\n\nOs estudos do CPI/PUC-Rio são o principal benchmark empírico do debate brasileiro: **`15%`** do crédito subsidiado em `2020–2022` ([[cpi-mourao-et-al-2024]]) e **`36%`** (`R$ 205,6 bi` de `R$ 567,7 bi` com CAR) em `2020–2024` considerando desmatamento histórico `2009–2023` ([[cpi-souza-et-al-2024]], sendo **`17%`** por CAR vs. **`7%`** por gleba em `2020–2023`).\n\nNa plataforma PICD (escala municipal, `2014–2023`), a exposição varia conforme o limiar e a base: **`98,5%` MDCR / `97,4%` ESTBAN** (`> 0 km²`), **`57,5%` / `46,8%`** (`>= 10 km²/ano`), **`45,8%` / `38,5%`** (`>= 0,25% área`) e **`14,7%` / `12,4%`** (`>= 50 km²/ano`). As diferenças decorrem de **cinco escolhas estruturais**:\n\n| Dimensão | Referência CPI (`[[cpi-souza-et-al-2024]]` / `[[cpi-mourao-et-al-2024]]`) | Plataforma PICD (`[[mdcr-sicor-bcb]]` & `[[estban-bcb]]`) | Direção do Impacto |\n| :--- | :--- | :--- | :--- |\n| **1. Universo de crédito** | Apenas **crédito subsidiado com CAR** no SICOR público (exclui recursos livres/LCA). | **MDCR:** todo o SNCR (controlado + **51,1% livres/LCA em 2023** + cooperativas). **ESTBAN:** estoque bancário comercial (sem cooperativas). | Captura o [[ponto-cego-lca-recursos-livres|ponto cego de recursos livres/LCA]] ausente no SICOR público. |\n| **2. Unidade espacial** | **Imóvel rural individual (CAR)** (`17%` em 2020–23) ou **gleba** (`7%`). | **Município** (`772` mun. AL no MDCR; `427` com agência na ESTBAN). | **Agregação municipal infla o % exposto** sob cortes frouxos ([[exposicao-municipal-vs-car|falácia ecológica]]). |\n| **3. Período e geografia** | Crédito `2020–2024` × PRODES `2009–2023` (15 anos); **Brasil inteiro** (inclui Mata Atlântica/Sul). | Série longa **`2013–2023`** (`2014–2023` fluxo); foco exclusivo na **Amazônia Legal**. | Focar só na Amazônia Legal eleva a incidência frente ao Brasil; porém a régua anual observa 1 ano (vs. 15 anos pós-2008 na CPI). |\n| **4. Definição de desmatamento** | Polígono PRODES **`> 1 ha` (`0,01 km²`)** dentro do imóvel CAR. | **Motor de sensibilidade municipal** (`> 0`, `>= 10`, `>= 50 km²`, `>= 0,25% área`, janela 3 anos). | Mostra de forma transparente como a exposição municipal cruza a faixa dos `15%–36%` da CPI conforme a severidade do limiar. |\n| **5. Estoque vs. Fluxo** | **Fluxo** de contratações (IPCA jul/2024). | **MDCR = Fluxo** (alinhado ao CPI); **ESTBAN = Estoque** na agência (nominais em `interim`). | Separar MDCR e ESTBAN evita misturar novas contratações com saldos herdados ([[estoque-vs-fluxo]]). |\n\n## Conclusão da Conciliação\nAs duas abordagens são **complementares, não concorrentes**: o CPI responde *\"qual parcela do crédito subsidiado caiu diretamente em imóveis com histórico de desmatamento?\"*, enquanto a plataforma PICD responde *\"qual parcela do fluxo total do SNCR (incluindo recursos livres/LCA e cooperativas) e do estoque bancário circulou em municípios sob desmatamento ativo ao longo de toda a década 2013–2023?\"*.\n\n## Ver também\n- [[resposta-central-case-2013-2023]] · [[exposicao-municipal-vs-car]] · [[cpi-souza-et-al-2024]] · [[cpi-mourao-et-al-2024]]\n",
+      "summary": "Os estudos do CPI/PUC-Rio são o principal benchmark empírico do debate brasileiro: 15% do crédito subsidiado em 2020–2022 (cpi-mourao-et-al-2024) e 36% (R$ 205,6 bi de R$ 567,7 bi com CAR) em 2020–2024 considerando desmatamento histórico 20…"
+    },
+    {
+      "slug": "resposta-central-case-2013-2023",
+      "title": "Resposta Central do Case (Amazônia Legal, 2013–2023)",
+      "type": "synthesis",
+      "path": "wiki/syntheses/resposta-central-case-2013-2023.md",
+      "aliases": [
+        "resposta central",
+        "sintese executiva",
+        "resumo achados",
+        "resultados principais",
+        "fact sheet"
+      ],
+      "tags": [
+        "sintese",
+        "case",
+        "resultados",
+        "exposicao",
+        "amazonia-legal"
+      ],
+      "sources": [
+        "front/public/data/prodes_amazonia_legal.json",
+        "front/public/data/estban_amazonia_legal.json",
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "notebooks/credito_rural_estban_mdcr.ipynb"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "prodes-amazonia-legal",
+        "mdcr-sicor-bcb",
+        "estban-bcb",
+        "exposicao-municipal-vs-car",
+        "programas-porte-produtor",
+        "instituicoes-financeiras",
+        "ponto-cego-lca-recursos-livres",
+        "regulacao-cmn-mcr",
+        "fronteiras-amazonicas-c1-c5",
+        "causalidade-vs-exposicao",
+        "confronto-plataforma-vs-cpi",
+        "estoque-vs-fluxo"
+      ],
+      "backlinks": [
+        "exposicao-municipal-vs-car",
+        "fronteiras-amazonicas-c1-c5",
+        "ponto-cego-lca-recursos-livres",
+        "instituicoes-financeiras",
+        "prodes-amazonia-legal",
+        "confronto-plataforma-vs-cpi"
+      ],
+      "content": "# Resposta Central do Case — Crédito Rural e Desmatamento na Amazônia Legal (`2013–2023`)\n\n> **Pergunta central:** *Qual parcela do crédito rural contratado na Amazônia Legal entre 2013 e 2023 foi para municípios com desmatamento recente, e como essa exposição varia por finalidade do crédito, porte do produtor e tipo de instituição financeira?*\n\n## 1. Resposta Direta e Sensibilidade de Exposição (`2014–2023`, Anos PRODES)\nCruzando os 772 municípios da Amazônia Legal com histórico contínuo de [[prodes-amazonia-legal|PRODES]] (`132.594 km²` desmatados em `2014–2023`) contra o fluxo municipal de contratações do [[mdcr-sicor-bcb|MDCR]] (`R$ 384,51 bi` em `2,07 milhões` de contratos; `769` mun. ativos) e o estoque bancário da [[estban-bcb|ESTBAN]] (`427` mun. ativos; `R$ 101,2 bi` em dez/2023):\n\n* **Critério principal (`>= 10 km²/ano`, que marca `34,8%` dos municípios-ano e captura `91,0%` do desmatamento):** **`57,5%`** do volume contratado no **MDCR** (`47,5%` dos contratos) foi para municípios expostos — acima dos **`46,8%`** da **ESTBAN**, porque o MDCR alcança municípios de fronteira sem agência física.\n* **Contraponto relativo (`>= 0,25%` da área municipal/ano, `39,8%` dos mun.-ano, `82,9%` do desmatamento):** **`45,8%`** no MDCR (`46,7%` dos contratos) e **`38,5%`** na ESTBAN.\n* **Extremos da banda de sensibilidade:** varia de **`98,5%`** MDCR / **`97,4%`** ESTBAN (sob `> 0 km²/ano`, pouco discriminante) até **`14,7%`** MDCR / **`12,4%`** ESTBAN (sob `>= 50 km²/ano`, que concentra `55,0%` do desmatamento em `7,8%` dos mun.-ano). Na **janela móvel de 3 anos (`>= 10 km²`, `2016–2023`)**, sobe para **`84,6%`** MDCR / **`76,2%`** ESTBAN. Ver [[exposicao-municipal-vs-car]].\n* **Concentração espacial (Curva de Pareto):** **Top 50 municípios (`6,5%`)** concentram **`51,4%`** do crédito MDCR exposto (`>= 10 km²`) e **`47,4%`** do desmatamento; **Top 100 (`13,0%`)** concentram **`71,8%`** do crédito exposto e **`63,3%`** do desmatamento.\n\n## 2. Como a Exposição Varia pelas Três Dimensões do Case\n1. **Finalidade e Atividade (`[[mdcr-sicor-bcb]]`):** **Custeio (`59,3%`)** e **Investimento (`57,8%`)** têm exposição muito superior a **Comercialização (`42,0%`)** e **Industrialização (`30,1%`)** sob `>= 10 km²/ano`. Nos cortes severo (`>= 50 km²`) e relativo (`>= 0,25% área`), a **Pecuária** supera a Agricultura (`16,0%` vs. `13,8%` e `48,5%` vs. `43,9%`), puxada por investimento em **Bovinos (`20,1%` em `>= 50 km²`)** e **Pastagem (`56,3%` em `>= 0,25% área`)**; no Custeio, **Soja (`64,4%`)** e **Bovinos (`56,3%`)** somam `78,2%` do volume.\n2. **Porte do Produtor (`[[programas-porte-produtor]]`):** **Sem Programa / Empresarial** concentra **`73,4%`** do volume (`R$ 282,2 bi`, tíquete `R$ 673k`, **`57,7%`** exposto em `>= 10 km²`); **Pronaf** responde por **`68,7%`** dos contratos (`R$ 26k` médios) e só **`9,7%`** do volume (`55,2%` em `>= 10 km²`; `20,7%` em `>= 50 km²`, exemplo direto de falácia ecológica municipal); **Linhas Verdes (ABC/Renovagro)** somam apenas `2,0%` do volume (`62,8%` em `>= 10 km²`). Nas faixas estaduais (`faixa_uf`), **`7,6%` dos contratos (`> R$ 500 mil`) concentram `69,7%` do dinheiro**.\n3. **Tipo de Instituição Financeira (`[[instituicoes-financeiras]]`):** na ESTBAN municipal, **Bancos Públicos (`89,1%` do saldo)** têm exposição maior (**`48,4%`** em `>= 10 km²`, com **BASA `67,3%`** e **BNB `64,7%`**) que **Privados (`33,6%`)**. No fluxo MDCR das 9 UFs (`segmento_if_uf`), **Bancos Públicos** representam **`65,5%`** (`61,1%` em 2013 → `66,3%` em 2023), **Privados `20,0%`** e **264 Cooperativas `14,5%` (`R$ 64,6 bi`)** — fatia invisível na ESTBAN.\n\n## 3. Dois Aprofundamentos Críticos e Limites de Interpretação\n* **Ponto cego regulatório (`[[ponto-cego-lca-recursos-livres]]`):** **fontes não controladas (LCA Livre + Outras Livres)** saltaram de **`11,7%` (`2014`)** para **`51,1%` (`2023`)** do crédito na Amazônia Legal (`29,8%` só em LCA Livre), com exposição de `55,0%–55,6%` (`>= 10 km²`), escapando integralmente das travas PRODES da [[regulacao-cmn-mcr|Res. CMN 5.193/2024]].\n* **Biomas (`[[fronteiras-amazonicas-c1-c5]]`):** os **265 municípios de Cerrado predominante** na Amazônia Legal absorvem **`48,0%`** de todo o crédito MDCR (`R$ 184,6 bi`) e têm maior exposição relativa (`48,8%` vs. `43,3%` no Bioma Amazônia).\n* **Limites obrigatórios:** exposição municipal **não comprova causalidade** ([[causalidade-vs-exposicao]]), **não separa desmate legal (ASV) de ilegal**, exige controle de **falácia ecológica** frente ao CAR ([[confronto-plataforma-vs-cpi]]) e valores monetários nominais requerem **IPCA** para comparação real de volume ([[estoque-vs-fluxo]]).\n",
+      "summary": "Cruzando os 772 municípios da Amazônia Legal com histórico contínuo de PRODES (132.594 km² desmatados em 2014–2023) contra o fluxo municipal de contratações do MDCR (R$ 384,51 bi em 2,07 milhões de contratos; 769 mun. ativos) e o estoque ba…"
+    },
+    {
+      "slug": "causalidade-vs-exposicao",
+      "title": "Causalidade vs. Exposição e Identificação Econométrica",
+      "type": "concept",
+      "path": "wiki/concepts/causalidade-vs-exposicao.md",
+      "aliases": [
+        "causalidade",
+        "endogeneidade",
+        "vies ols",
+        "2sls",
+        "shift-share",
+        "tres niveis causais",
+        "multicolinearidade"
+      ],
+      "tags": [
+        "metodologia",
+        "econometria",
+        "causalidade",
+        "endogeneidade"
+      ],
+      "sources": [
+        "references/01_1999_angelsen_kaimowitz_rethinking_causes_of_deforestation.pdf",
+        "references/03_2020_assuncao_et_al_effect_of_rural_credit_on_deforestation.pdf",
+        "references/05_2024-10_faria_et_al_rural_credit_policy_deforestation_brazil.pdf",
+        "references/08_2026_ruggiero_et_al_when_does_higher_credit_lower_forest_area.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "regulacao-cmn-mcr",
+        "angelsen-kaimowitz-1999",
+        "assuncao-et-al-2020",
+        "faria-et-al-2025",
+        "ruggiero-pereda-pfaff-2026",
+        "fronteiras-amazonicas-c1-c5",
+        "exposicao-municipal-vs-car"
+      ],
+      "backlinks": [
+        "exposicao-municipal-vs-car",
+        "angelsen-kaimowitz-1999",
+        "assuncao-et-al-2020",
+        "faria-et-al-2025",
+        "ruggiero-pereda-pfaff-2026",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Causalidade vs. Exposição e Identificação Econométrica\n\n## Por que Exposição ≠ Causalidade\nConstatar que **57,5%** do fluxo MDCR (`>= 10 km²/ano`) chegou a municípios com desmatamento recente responde à pergunta descritiva de **exposição territorial**, mas **não comprova** que o crédito causou o desmatamento. A relação causal entre crédito rural e perda florestal sofre de duas fontes clássicas de **endogeneidade**:\n1. **Causalidade reversa:** abrir pasto e expandir rebanho aumenta o patrimônio usado como colateral bancário, elevando o acesso posterior a crédito (viés positivo em OLS).\n2. **Seleção espacial e variáveis omitidas:** após a [[regulacao-cmn-mcr|Res. CMN 3.545/2008]], bancos concentram empréstimos formais em municípios mais regularizados e consolidados (onde o desmatamento já é menor), enquanto fronteiras ilegais remotas recebem pouco crédito formal — gerando **viés negativo severo em regressões OLS/RE**.\n\n## Evidências da Literatura sobre o Viés de Regressões Ingênuas\n* **Os 3 níveis causais ([[angelsen-kaimowitz-1999]]):** nunca misturar na mesma equação **causas subjacentes** (Nível 3: câmbio, PIB, população) com **causas imediatas** (Nível 2: preços locais, crédito, estradas), sob risco de **multicolinearidade** e bloqueio do mecanismo de transmissão.\n* **Choque OLS vs. 2SLS ([[assuncao-et-al-2020]], Tabela 10):** na faixa `<100 km` do Bioma Amazônia (`2003–2011`), regressão OLS com efeitos fixos estima efeito **nulo (`-0,016`, ns)**, enquanto o mesmo painel instrumentado via DiD da Res. 3.545 (**2SLS**) revela efeito causal fortemente positivo (**`+1,331***` DP**).\n* **Armadilhas correlacionais ([[faria-et-al-2025]]):** sem variável instrumental, o painel Random Effects encontra coeficientes negativos anômalos para recursos não controlados (`-0,668***`) e subsídio (`-0,316***`) na Amazônia Legal — sintoma direto de seleção espacial somada a *ratio bias* (dividir crédito por área de pastagem contemporânea) e FE sem efeitos fixos de ano (`R² within = 0,000`).\n* **Correção via IV *Shift-Share* ([[ruggiero-pereda-pfaff-2026]], Tabela 2):** na pré-fronteira remota (`C5`), o OLS captura `+0,053***` para crédito pecuário, mas o IV bancário revela efeito **9× maior (`+0,492***`)**.\n\n## Desenhos Causais Viáveis Futuramente com as Bases do Projeto (`2013–2023`)\nCaso o projeto evolua além do escopo descritivo do case, as bases já consolidadas permitem um instrumento ***Shift-Share* (Bartik) 100% MDCR por `Fonte × Programa`**, combinando a composição municipal inicial (`2013–2015` em `mdcr_contratos_municipio`) com choques nacionais exógenos de oferta por fonte/programa (`mdcr_fonte_recursos_if`, descontando a AL), cobrindo todos os 772 municípios e cooperativas — sempre usando FE de município + FE de UF×ano e evitando *bad controls* (como rebanho ou PIB agropecuário contemporâneo).\n\n## Ver também\n- [[fronteiras-amazonicas-c1-c5]] · [[exposicao-municipal-vs-car]] · [[assuncao-et-al-2020]] · [[ruggiero-pereda-pfaff-2026]]\n",
+      "summary": "Constatar que 57,5% do fluxo MDCR (>= 10 km²/ano) chegou a municípios com desmatamento recente responde à pergunta descritiva de exposição territorial, mas não comprova que o crédito causou o desmatamento. A relação causal entre crédito rur…"
+    },
+    {
+      "slug": "estoque-vs-fluxo",
+      "title": "Estoque vs. Fluxo, Ano PRODES e Valores Reais",
+      "type": "concept",
+      "path": "wiki/concepts/estoque-vs-fluxo.md",
+      "aliases": [
+        "estoque e fluxo",
+        "ano prodes",
+        "incremento anual",
+        "ipca",
+        "valores nominais"
+      ],
+      "tags": [
+        "metodologia",
+        "prodes",
+        "estban",
+        "mdcr",
+        "serie-temporal"
+      ],
+      "sources": [
+        "MANUAL.md",
+        "docs/dicionario_dados.md",
+        "references/01_1999_angelsen_kaimowitz_rethinking_causes_of_deforestation.pdf",
+        "references/03_2020_assuncao_et_al_effect_of_rural_credit_on_deforestation.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "prodes-amazonia-legal",
+        "angelsen-kaimowitz-1999",
+        "ruggiero-pereda-pfaff-2026",
+        "estban-bcb",
+        "mdcr-sicor-bcb",
+        "assuncao-et-al-2020",
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2024",
+        "faria-et-al-2025",
+        "exposicao-municipal-vs-car"
+      ],
+      "backlinks": [
+        "exposicao-municipal-vs-car",
+        "estban-bcb",
+        "prodes-amazonia-legal",
+        "angelsen-kaimowitz-1999",
+        "assuncao-et-al-2020",
+        "confronto-plataforma-vs-cpi",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Estoque vs. Fluxo, Ano PRODES e Valores Reais\n\n## 1. Estoque vs. Fluxo no Desmatamento (PRODES)\nNo arquivo bruto do [[prodes-amazonia-legal|PRODES]], a coluna `desmatado` registra o **estoque histórico acumulado** desde o início do monitoramento. Como alerta [[angelsen-kaimowitz-1999]] (citando Kummer & Sham, 1994), confundir estoque acumulado com desmatamento recente distorce completamente a análise: municípios antigos de pós-fronteira possuem estoque alto e fluxo próximo de zero.\n\n* **Fluxo anual (`incremento_km2`):** calculado por primeira diferença intramunicipal (`desmatado(t) - desmatado(t-1)`), após somar todas as frações de bioma dos 128 municípios multi-bioma da Amazônia Legal (`src/transform/prodes.py`). Com série bruta começando em `2013`, os incrementos válidos cobrem **`2014–2023`**.\n* **Taxas normalizadas:** `pct_area_desm_ano = incremento / area_total` (denominador fixo, evitando *ratio bias*) e `pct_veg_desm_ano = incremento / vegetacao_natural(t-1)` (usando `shift(1)` para medir a perda percentual sobre a floresta de pé no fim do ano anterior, como em [[ruggiero-pereda-pfaff-2026]]).\n\n## 2. Estoque vs. Fluxo no Crédito Rural (ESTBAN vs. MDCR)\n* **[[estban-bcb|ESTBAN]] = Estoque contábil na agência:** cada fechamento de dezembro retrata o saldo em aberto de contratos assinados naquele ano e em safras anteriores. **Regra de ouro:** nunca somar saldos de dezembro de anos diferentes como se fossem novas contratações (um contrato de investimento de 5 anos seria contado 5 vezes); para a ESTBAN, reportar sempre o saldo de fechamento (ex.: `R$ 101,2 bi` em dez/2023) ou a média anual.\n* **[[mdcr-sicor-bcb|MDCR]] = Fluxo de novas contratações no empreendimento:** cada linha mensal representa operações efetivamente contratadas naquela competência, podendo ser somada ao longo dos meses e anos (`R$ 439,89 bi` na AL em 11 anos civis `2013–2023`; `R$ 384,51 bi` nos 10 ciclos PRODES fechados `2014–2023`).\n\n## 3. Alinhamento ao Ano PRODES (`ago/t-1` a `jul/t`)\nO ciclo de monitoramento do INPE não coincide com o ano civil: o **ano PRODES `t`** cobre de **1º de agosto de `t-1` a 31 de julho de `t`**. Seguindo [[assuncao-et-al-2020]], [[cpi-mourao-et-al-2024]] e [[cpi-souza-et-al-2024]], o pipeline MDCR reagrega os fluxos mensais (`ano_prodes = ano + 1` se `mes >= 8`, senão `ano`), produzindo **10 ciclos PRODES completos (`2014–2023`)** sincronizados ao satélite.\n\n## 4. Valores Nominais vs. Reais (IPCA)\nOs valores monetários na camada `interim` (`estban_agencia_2013_2023.parquet` e `mdcr_*_2013_2023.parquet`) estão em **reais nominais (`R$`)**:\n* **Participações percentuais (`%`) dentro de cada ano** (ex.: `%` exposta, `%` LCA, `%` cooperativas) já são rigorosamente comparáveis entre `2014` e `2023`.\n* **Comparações intertemporais de volume em `R$`** exigem deflação pelo **IPCA (IBGE)** (padrão de [[faria-et-al-2025]] e [[cpi-souza-et-al-2024]]) para evitar distorção inflacionária.\n\n## Ver também\n- [[exposicao-municipal-vs-car]] · [[prodes-amazonia-legal]] · [[estban-bcb]] · [[mdcr-sicor-bcb]]\n",
+      "summary": "No arquivo bruto do PRODES, a coluna desmatado registra o estoque histórico acumulado desde o início do monitoramento. Como alerta angelsen-kaimowitz-1999 (citando Kummer & Sham, 1994), confundir estoque acumulado com desmatamento recente d…"
+    },
+    {
+      "slug": "exposicao-municipal-vs-car",
+      "title": "Exposição Municipal vs. Imóvel (CAR) e Falácia Ecológica",
+      "type": "concept",
+      "path": "wiki/concepts/exposicao-municipal-vs-car.md",
+      "aliases": [
+        "exposicao municipal",
+        "exposicao territorial",
+        "falacia ecologica",
+        "motor de sensibilidade",
+        "limiares de exposicao"
+      ],
+      "tags": [
+        "metodologia",
+        "exposicao",
+        "sensibilidade",
+        "car",
+        "falacia-ecologica"
+      ],
+      "sources": [
+        "MANUAL.md",
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "references/04_2024-07_mourao_et_al_car_a_car_credito_rural_desmatamento.pdf",
+        "references/06_2024-12_souza_et_al_credit_where_its_due.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "prodes-amazonia-legal",
+        "causalidade-vs-exposicao",
+        "mdcr-sicor-bcb",
+        "estban-bcb",
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2024",
+        "programas-porte-produtor",
+        "confronto-plataforma-vs-cpi",
+        "estoque-vs-fluxo",
+        "resposta-central-case-2013-2023"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "estoque-vs-fluxo",
+        "estban-bcb",
+        "prodes-amazonia-legal",
+        "programas-porte-produtor",
+        "cpi-mourao-et-al-2024",
+        "confronto-plataforma-vs-cpi",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Exposição Municipal vs. Imóvel (CAR) e Falácia Ecológica\n\n## Definição\n**Exposição municipal ao desmatamento** mede a parcela do crédito rural (em `R$` ou `%`) alocada em municípios que ultrapassaram um limiar definido de desmatamento recente no [[prodes-amazonia-legal|PRODES]] naquele ano:\n\n$$\\text{Exposição (\\%)} = 100 \\times \\frac{\\sum \\text{Crédito em municípios com } \\text{exposto}=1}{\\sum \\text{Crédito total da Amazônia Legal}}$$\n\nTrata-se de uma métrica de **risco territorial de carteira**, não de imputação individual nem de efeito causal (ver [[causalidade-vs-exposicao]]).\n\n## Calibração dos 7 Critérios de Sensibilidade (`2014–2023`)\nComo a escolha de um único corte municipal seria arbitrária, a plataforma avalia sete definições complementares comparando [[mdcr-sicor-bcb|MDCR]] (fluxo no empreendimento, 769 mun.) e [[estban-bcb|ESTBAN]] (estoque na agência, 427 mun.):\n\n| Critério de exposição | % mun.-ano expostos | % desmatamento capturado | MDCR valor exposto | MDCR contratos expostos | ESTBAN saldo exposto |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| `> 0 km²/ano` | 88,9% | 100,0% | 98,5% | 91,7% | 97,4% |\n| `>= 1 km²/ano` (100 ha) | 70,0% | 99,6% | 92,5% | 79,7% | 89,8% |\n| **`>= 10 km²/ano` (Principal)** | **34,8%** | **91,0%** | **57,5%** | **47,5%** | **46,8%** |\n| `>= 25 km²/ano` | 17,4% | 74,5% | 32,7% | 27,4% | 24,5% |\n| `>= 50 km²/ano` | 7,8% | 55,0% | 14,7% | 13,3% | 12,4% |\n| **`>= 0,25% área mun./ano` (Relativo)** | **39,8%** | **82,9%** | **45,8%** | **46,7%** | **38,5%** |\n| `Janela 3 anos >= 10 km²` (`2016–2023`) | 54,5% | 97,6% | 84,6% | 67,7% | 76,2% |\n\n* **Por que `>= 10 km²/ano` é o corte principal:** elimina ~65% dos municípios-ano de baixa pressão preservando **91,0%** de todo o desmatamento.\n* **Por que combinar com `>= 0,25% área mun.`:** corrige o viés de tamanho territorial (municípios gigantes como Altamira/PA dominam cortes em `km²` absolutos).\n* **Por que testar janela móvel de 3 anos:** suaviza cobertura de nuvens no satélite e descasamentos entre derrubada e contratação (em diálogo com o triênio `2020–2022` de [[cpi-mourao-et-al-2024]]). *Em regressões econométricas anuais, porém, não se usa janela móvel como variável dependente por criar autocorrelação serial.*\n\n## Falácia Ecológica: Escala Municipal vs. Imóvel (CAR)\n* No nível do imóvel rural (CAR), [[cpi-mourao-et-al-2024]] mostra que apenas **7%** das propriedades financiadas desmatam, explicando **15%** do crédito subsidiado (`2020–2022`). Na janela histórica pós-2008 (`2009–2023`), [[cpi-souza-et-al-2024]] chega a **36%** (**17%** no imóvel inteiro vs. **7%** na gleba declarada em `2020–2023`).\n* Na escala municipal, basta um único foco de corte raso no município para que `> 0 km²` classifique **98,5%** do MDCR e **97,4%** da ESTBAN como expostos. Exemplo concreto: a exposição elevada do [[programas-porte-produtor|Pronaf]] sob `>= 50 km²/ano` (**20,7%**) reflete agricultores familiares residentes nos mesmos grandes municípios de fronteira, e não desmatamento individual desses produtores.\n\n## Ver também\n- [[confronto-plataforma-vs-cpi]] · [[estoque-vs-fluxo]] · [[resposta-central-case-2013-2023]]\n",
+      "summary": "Exposição municipal ao desmatamento mede a parcela do crédito rural (em R$ ou %) alocada em municípios que ultrapassaram um limiar definido de desmatamento recente no PRODES naquele ano:"
+    },
+    {
+      "slug": "fronteiras-amazonicas-c1-c5",
+      "title": "Fronteiras Amazônicas (C1–C5) e Biomas na Amazônia Legal",
+      "type": "concept",
+      "path": "wiki/concepts/fronteiras-amazonicas-c1-c5.md",
+      "aliases": [
+        "borlaug",
+        "jevons",
+        "clusters c1 c5",
+        "estagios de fronteira",
+        "bioma amazonia vs cerrado",
+        "amazonia legal"
+      ],
+      "tags": [
+        "fronteiras",
+        "heterogeneidade",
+        "biomas",
+        "cerrado",
+        "amazonia"
+      ],
+      "sources": [
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "references/04_2024-07_mourao_et_al_car_a_car_credito_rural_desmatamento.pdf",
+        "references/08_2026_ruggiero_et_al_when_does_higher_credit_lower_forest_area.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "ruggiero-pereda-pfaff-2026",
+        "prodes-amazonia-legal",
+        "mdcr-sicor-bcb",
+        "cpi-mourao-et-al-2024",
+        "resposta-central-case-2013-2023"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "prodes-amazonia-legal",
+        "ruggiero-pereda-pfaff-2026",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Fronteiras Amazônicas (C1–C5) e Biomas na Amazônia Legal\n\n## Coexistência de Borlaug e Jevons (`[[ruggiero-pereda-pfaff-2026]]`)\nSob o modelo espacial de von Thünen, o efeito causal do crédito rural não tem sinal único na Amazônia — ele muda conforme o **setor (agricultura vs. pecuária)** e o **estágio da fronteira / governança fundiária (SIGEF)**:\n* **C1 (Pós-fronteira consolidada, `<20%` vegetação nativa):** terra cara e fiscalizada; nenhum crédito expande desmate, e crédito pecuário sugere redução (**`-0,122*`**, efeito *Borlaug / forest sparing*).\n* **C2 (Fronteira pequena com baixa formalização):** efeito nulo tanto para agricultura quanto para pecuária.\n* **C3 (Fronteira secundária de commodities, alto SIGEF `>1%` — concentra 89,7% da lavoura):** **crédito agrícola** aumenta desmatamento (**`+0,181**`**), pois grãos mecanizados exigem colateral formal; crédito pecuário é neutro.\n* **C4 (Fronteira ativa grande, baixo SIGEF) e C5 (Pré-fronteira remota `>90%` floresta):** **crédito pecuário** dispara o desmatamento (**`+0,299***`** em C4 e **`+0,492***`** em C5), com o gado atuando como vetor de apropriação fundiária sem Estado.\n\n## Amazônia Legal ≠ Bioma Amazônia: O Peso do Cerrado nos Nossos Dados\nA **Amazônia Legal** (recorte político-administrativo, LC 124/2007, 9 UFs) engloba **três biomas**: **128 dos 772 municípios** são multi-bioma (127 com 2 biomas e 1 com 3).\n\nNos dados integrados do projeto (`[[prodes-amazonia-legal]]` × `[[mdcr-sicor-bcb]]`, ciclos PRODES `2014–2023`):\n* **Municípios de Bioma Amazônia predominante (503 mun.):** respondem por **66,3%** do desmatamento (`87.912 km²`) e **50,7%** do crédito MDCR (`R$ 195,0 bi`), com exposição de **58,4%** (`>= 10 km²`) e **43,3%** (`>= 0,25% área`).\n* **Municípios de Bioma Cerrado predominante (265 mun.):** respondem por **32,4%** do desmatamento (`42.934 km²`, subindo para **34,6%** quando somadas todas as frações de bioma Cerrado nos municípios mistos) e absorvem **48,0% de todo o crédito rural da Amazônia Legal (`R$ 184,6 bi`)** — exibindo **maior exposição relativa (`48,8%` em `>= 0,25% área`)** que o Bioma Amazônia!\n* **Pantanal (4 mun.):** **1,3%** do desmatamento e **1,3%** do crédito.\n\nEsse achado converge com [[cpi-mourao-et-al-2024]] (no Brasil, o Cerrado concentra **47%** do crédito associado a desmatamento e **50%** da área desmatada associada) e explica por que **Balsas/MA** (Cerrado) aparece em **2º lugar** no volume de crédito MDCR exposto (`R$ 5,23 bi`) e **8º lugar** no desmatamento total da Amazônia Legal (`1.920 km²`), enquanto polos de commodities de MT (`Nova Ubiratã`, `Querência`, `Nova Mutum`, `Diamantino`, `Paranatinga`) lideram o ranking de crédito exposto — espelhando exatamente o perfil **C3** de [[ruggiero-pereda-pfaff-2026]].\n\n## Ver também\n- [[prodes-amazonia-legal]] · [[mdcr-sicor-bcb]] · [[resposta-central-case-2013-2023]]\n",
+      "summary": "Sob o modelo espacial de von Thünen, o efeito causal do crédito rural não tem sinal único na Amazônia — ele muda conforme o setor (agricultura vs. pecuária) e o estágio da fronteira / governança fundiária (SIGEF):"
+    },
+    {
+      "slug": "ponto-cego-lca-recursos-livres",
+      "title": "Ponto Cego Regulatório: Recursos Livres e LCA",
+      "type": "concept",
+      "path": "wiki/concepts/ponto-cego-lca-recursos-livres.md",
+      "aliases": [
+        "lca",
+        "recursos livres",
+        "fontes nao controladas",
+        "ponto cego regulatorio",
+        "vazamento regulatorio"
+      ],
+      "tags": [
+        "lca",
+        "fontes-recursos",
+        "regulacao",
+        "cmn-5193",
+        "achado-central"
+      ],
+      "sources": [
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "references/05_2024-10_faria_et_al_rural_credit_policy_deforestation_brazil.pdf",
+        "references/06_2024-12_souza_et_al_credit_where_its_due.pdf",
+        "references/07_2025-06_souza_et_al_nt_cmn_5193_2024_credito_rural_sustentabilidade.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2024",
+        "cpi-souza-et-al-2025",
+        "regulacao-cmn-mcr",
+        "faria-et-al-2025",
+        "mdcr-sicor-bcb",
+        "resposta-central-case-2013-2023"
+      ],
+      "backlinks": [
+        "mdcr-sicor-bcb",
+        "regulacao-cmn-mcr",
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2024",
+        "cpi-souza-et-al-2025",
+        "faria-et-al-2025",
+        "confronto-plataforma-vs-cpi",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Ponto Cego Regulatório: Recursos Livres e LCA\n\n## O Problema Identificado na Literatura\n1. **Invisibilidade no SICOR público ([[cpi-mourao-et-al-2024]], [[cpi-souza-et-al-2024]]):** os estudos do CPI baseados em CAR cobrem apenas operações **subsidiadas** (fontes públicas, equalização ou Proagro), pois operações com **recursos livres** não reportam CAR na base pública — embora usufruam de subsídios fiscais expressivos (**IOF zero** pelo Dec. 6.306/2007 e **isenção de IR sobre LCAs**).\n2. **Exclusão na nova regulação ([[cpi-souza-et-al-2025]]):** tanto o veto inédito a projetos com supressão de vegetação nativa quanto a checagem obrigatória via PRODES a partir de `2/jan/2026` da [[regulacao-cmn-mcr|Res. CMN 5.193/2024]] aplicam-se **exclusivamente às 6 fontes controladas/direcionadas** (obrigatórios, operações oficiais, equalizados/BNDES, poupança controlada, FCFs e Funcafé), deixando os **recursos livres e LCAs não controladas** de fora.\n3. **Agenda deixada aberta por [[faria-et-al-2025]]:** os autores notaram tíquete médio **5,1× maior** nas fontes livres (`R$ 531 mil` na LCA) e recomendaram isolar o papel da LCA em séries mais longas.\n\n## O que os Nossos Dados do MDCR Revelam na Amazônia Legal (`2014–2023`)\nPor reconciliação exata ao centavo entre `mdcr_segmento_if_uf` e `mdcr_fonte_recursos_if` (mais `0502 = FNE` exclusivo do BNB no MA), mapeamos **100,0% do volume** da Amazônia Legal em [[mdcr-sicor-bcb|MDCR]]:\n\n| Regime da fonte (Anos PRODES `2014–2023`) | Volume AL (`R$` bi nom.) | Fatia `2014` | Fatia `2023` | Exposto `>= 10 km²` | Exposto `>= 50 km²` |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| **Controlada / Equalizada (MCR / FCFs)** | 242,41 (`63,0%`) | **88,3%** | **48,9%** | 58,8% | 14,9% |\n| **Não Controlada — LCA (Livre, `0430`)** | 59,02 (`15,4%`) | **0,01%** | **29,8%** | 55,0% | 14,6% |\n| **Não Controlada — Outras Livres** *(Poupança Livre `0303`, Livres `0402`, BNDES Livre `0506`, Ext. `0850`)* | 77,28 (`20,1%`) | **11,7%** | **21,3%** | 55,6% | 14,9% |\n| **LCA — Taxa Favorecida (`0440`, `2016–2019`)** | 5,81 (`1,5%`) | 0,0% | 0,0% | 54,5% | 7,3% |\n\n### Achado Central\nEm menos de uma década, as **fontes não controladas (LCA Livre + Outras Livres)** saltaram de **11,7% (`2014`)** para **51,1% (`2023`)** de todo o crédito rural contratado na Amazônia Legal (`0430` — LCA Livre — tornou-se isoladamente a **maior fonte de recursos da região** no acumulado `2013–2023`, `R$ 78,66 bi`). Como sua taxa de exposição territorial (`55,0%–55,6%` em `>= 10 km²`) é praticamente idêntica à das fontes controladas (`58,8%`), **mais da metade do crédito rural amazônico de 2023 está fora do alcance da checagem PRODES prevista para 2026**, configurando elevado risco de **vazamento regulatório (*regulatory leakage*)**.\n\n## Ver também\n- [[regulacao-cmn-mcr]] · [[mdcr-sicor-bcb]] · [[cpi-souza-et-al-2025]] · [[resposta-central-case-2013-2023]]\n",
+      "summary": "1. Invisibilidade no SICOR público (cpi-mourao-et-al-2024, cpi-souza-et-al-2024): os estudos do CPI baseados em CAR cobrem apenas operações subsidiadas (fontes públicas, equalização ou Proagro), pois operações com recursos livres não report…"
+    },
+    {
+      "slug": "estban-bcb",
+      "title": "ESTBAN por Agência (BCB Doc. 4500)",
+      "type": "entity",
+      "path": "wiki/entities/estban-bcb.md",
+      "aliases": [
+        "estban",
+        "estatistica bancaria mensal",
+        "documento 4500",
+        "verbetes 163 166",
+        "saldo rural agencia"
+      ],
+      "tags": [
+        "base-dados",
+        "estban",
+        "bcb",
+        "bancos",
+        "estoque"
+      ],
+      "sources": [
+        "MANUAL.md",
+        "docs/dicionario_dados.md",
+        "front/public/data/estban_amazonia_legal.json",
+        "front/public/data/mdcr_analytics_amazonia_legal.json"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "prodes-amazonia-legal",
+        "estoque-vs-fluxo",
+        "ruggiero-pereda-pfaff-2026",
+        "mdcr-sicor-bcb",
+        "instituicoes-financeiras",
+        "exposicao-municipal-vs-car"
+      ],
+      "backlinks": [
+        "estoque-vs-fluxo",
+        "exposicao-municipal-vs-car",
+        "instituicoes-financeiras",
+        "mdcr-sicor-bcb",
+        "ruggiero-pereda-pfaff-2026",
+        "confronto-plataforma-vs-cpi",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# ESTBAN por Agência (BCB Doc. 4500)\n\n## Natureza, Cobertura e Harmonização\nA **Estatística Bancária Mensal por Agência (ESTBAN / Doc. 4500 — BCB)** é coletada por `src/extract/bcb.py`, consolidada em `data/interim/estban_agencia_2013_2023.parquet` (`src/transform/estban.py`, 2.687.575 linhas, 131 de 132 meses — `202307` veio vazio no portal do BCB) e cruzada com o [[prodes-amazonia-legal|PRODES]] em fechamento de dezembro por `src/transform/estban_marts.py`.\n\n* **Unidade contábil:** mede **saldo contábil em estoque** (reais nominais) contabilizado no **município da agência bancária** (ver [[estoque-vs-fluxo]]).\n* **Harmonização pós-agosto/2017:** em ago/2017 o BCB consolidou os verbetes rurais `163`, `164`, `165` e `166` dentro do verbete `163` (e removeu `164–166` do leiaute em jul/2022) — quebra que obrigou [[ruggiero-pereda-pfaff-2026]] a encerrar seu painel em `2017`. O pipeline harmoniza uma série contínua somando `credito_rural_total = 163 + 164 + 165 + 166` (tratando `NaN` como 0) de `2013` a `2023`.\n* **Escopo institucional:** cobre apenas **bancos comerciais e bancos múltiplos com carteira comercial** (12 bancos com saldo rural na Amazônia Legal). **Cooperativas de crédito singulares** (Sicredi, Sicoob, Cresol) **não integram** a ESTBAN.\n\n## Números-Chave na Amazônia Legal (`2013–2023`)\n* **Saldo rural em dez/2023:** **`R$ 101,2 bilhões`** em **1.572 agências** de **347 municípios** (`427` municípios distintos tiveram saldo rural em algum fechamento de `2014–2023` — contra `769` no [[mdcr-sicor-bcb|MDCR]]).\n* **Composição por controle societário (`2014–2023`):** **Bancos Públicos** = **89,1%** do saldo (exposição `>= 10 km²`: **48,4%**); **Bancos Privados** = **10,9%** do saldo (exposição `>= 10 km²`: **33,6%**). Ver detalhes por banco em [[instituicoes-financeiras]].\n* **Exposição municipal × PRODES (`2014–2023`):** **`97,4%`** (`> 0 km²`), **`46,8%`** (`>= 10 km²/ano`), **`24,5%`** (`>= 25 km²/ano`), **`12,4%`** (`>= 50 km²/ano`), **`38,5%`** (`>= 0,25% área`) e **`76,2%`** (janela 3 anos `>= 10 km²`).\n\n## Limitações Estruturais Frente ao MDCR e ao CPI\n1. **Viés de agência (efeito polo):** produtores de municípios de fronteira sem agência física aparecem contabilizados na capital ou cidade-polo vizinha — por isso a exposição da ESTBAN (`46,8%` em `>= 10 km²`) fica sistematicamente abaixo do [[mdcr-sicor-bcb|MDCR]] (`57,5%`).\n2. **Ausência de finalidade, porte, produto e cooperativas:** superada pela integração das 7 tabelas do [[mdcr-sicor-bcb|MDCR]].\n3. **Não somar estoques entre anos:** cada dezembro já inclui contratos plurianuais anteriores (ver [[estoque-vs-fluxo]]).\n\n## Ver também\n- [[mdcr-sicor-bcb]] · [[instituicoes-financeiras]] · [[exposicao-municipal-vs-car]] · [[ruggiero-pereda-pfaff-2026]]\n",
+      "summary": "A Estatística Bancária Mensal por Agência (ESTBAN / Doc. 4500 — BCB) é coletada por src/extract/bcb.py, consolidada em data/interim/estban_agencia_2013_2023.parquet (src/transform/estban.py, 2.687.575 linhas, 131 de 132 meses — 202307 veio…"
+    },
+    {
+      "slug": "instituicoes-financeiras",
+      "title": "Instituições Financeiras: Bancos Públicos, Privados e Cooperativas",
+      "type": "entity",
+      "path": "wiki/entities/instituicoes-financeiras.md",
+      "aliases": [
+        "bancos publicos",
+        "bancos privados",
+        "cooperativas",
+        "basa",
+        "banco do brasil",
+        "bnb",
+        "rabobank",
+        "sicredi",
+        "sicoob"
+      ],
+      "tags": [
+        "instituicoes",
+        "bancos",
+        "cooperativas",
+        "estban",
+        "mdcr",
+        "cpi"
+      ],
+      "sources": [
+        "front/public/data/estban_amazonia_legal.json",
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "references/06_2024-12_souza_et_al_credit_where_its_due.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "estban-bcb",
+        "mdcr-sicor-bcb",
+        "cpi-souza-et-al-2024",
+        "resposta-central-case-2013-2023"
+      ],
+      "backlinks": [
+        "estban-bcb",
+        "mdcr-sicor-bcb",
+        "regulacao-cmn-mcr",
+        "cpi-souza-et-al-2024",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Instituições Financeiras: Bancos Públicos, Privados e Cooperativas\n\nA combinação das três lentes — **ESTBAN municipal**, **MDCR estadual (`segmento_if_uf`)** e **CPI por imóvel CAR** — fornece um retrato completo sem esconder as limitações de cada base.\n\n## 1. Exposição Municipal na Amazônia Legal — [[estban-bcb|ESTBAN]] (`2014–2023`, sem cooperativas)\n* **Bancos Públicos (`89,1%` do saldo):** exposição de **`48,4%`** em `>= 10 km²/ano` (`12,9%` em `>= 50 km²`, `39,6%` em `>= 0,25% área`).\n* **Bancos Privados (`10,9%` do saldo):** exposição menor — **`33,6%`** em `>= 10 km²/ano` (`8,2%` em `>= 50 km²`, `29,5%` em `>= 0,25% área`).\n* **Principais bancos na ESTBAN (Amazônia Legal, `2014–2023`):**\n  - **Banco do Brasil** (público): `73,8%` do saldo (`R$ 66,5 bi` em dez/2023; 273 mun.), exposição **`47,0%`** (`>= 10 km²`).\n  - **Banco da Amazônia — BASA** (público, opera FNO): `8,9%` do saldo (`R$ 15,1 bi` em 2023; 103 mun.), **maior exposição: `67,3%`** (`>= 10 km²`) e `17,5%` (`>= 50 km²`).\n  - **Caixa Econômica Federal** (público): `5,7%` do saldo (`R$ 11,7 bi` em 2023), exposição `35,4%`.\n  - **Banco do Nordeste — BNB** (público, opera FNE no MA): `0,6%` do saldo AL, mas exposição muito alta: **`64,7%`** (`>= 10 km²`) e **`58,4%`** (`>= 50 km²`).\n  - **Privados:** **Rabobank** (`4,0%` do saldo, exp. `30,4%`), **Bradesco** (`3,4%`, exp. `46,1%`), **Santander** (`3,2%`, exp. `25,0%`), **Itaú** (`0,15%`, exp. `11,6%`).\n\n## 2. O que a ESTBAN Não Enxerga — [[mdcr-sicor-bcb|MDCR]] `segmento_if_uf` (`9 UFs`, `2013–2023`)\nNo fluxo real contratado das **300 instituições** nas 9 UFs (escopo UF; inclui 1,31% do MA fora da AL):\n* **Bancos Públicos (9 instituições):** **`65,5%`** do volume acumulado (`R$ 292,1 bi`) — sobem de `61,1%` (`2013`) para **`66,3%` (`2023`)**, liderados por BB (`R$ 194,9 bi`), BASA (`R$ 51,0 bi`), Caixa (`R$ 29,7 bi`) e BNB (`R$ 15,7 bi`).\n* **Bancos Privados e Financeiras (27 instituições):** **`20,0%`** (`R$ 89,0 bi`; `28,6%` em `2013` → `21,3%` em `2023`) — quase o dobro da fatia aparente na ESTBAN porque incluem instituições com pouca agência física na região (Bradesco `R$ 24,3 bi`, Santander `R$ 13,7 bi`, John Deere `R$ 12,5 bi`, Rabobank `R$ 9,4 bi`, Itaú `R$ 8,5 bi`).\n* **Cooperativas e Bancos Cooperativos (264 instituições):** **`14,5%`** do volume acumulado (**`R$ 64,6 bi`**; `10,3%` em `2013` → `12,5%` em `2023`; `R$ 11,1 bi` em 2023), totalmente ausentes na ESTBAN (Sicredi, Sicoob, cooperativas singulares).\n\n## 3. Convergência com o Ranking CAR do CPI ([[cpi-souza-et-al-2024]], Brasil `2024`)\nNa escala nacional de imóveis (CAR × PRODES `2009–2023`), **bancos públicos + cooperativas somam 91%** (`R$ 43,4 bi` de `R$ 47,6 bi`) do volume subsidiado exposto, com o mesmo padrão relativo visto na nossa ESTBAN: **BASA (`70,8%` da carteira)** lidera, seguido por **Rabobank (`63%`)**, **BNB (`51,9%`)**, **Caixa (`49%`)**, **Banrisul/Itaú (`48%`)**, **BB (`36%`, maior volume absoluto)**, **Santander (`36%`)** e **Cooperativas (`~20–21%`, 2º maior volume absoluto)**. O CPI alerta que BASA (FNO) e BNB (FNE) operam Fundos Constitucionais sob governança distinta das regras-padrão do MCR.\n\n## Ver também\n- [[estban-bcb]] · [[mdcr-sicor-bcb]] · [[cpi-souza-et-al-2024]] · [[resposta-central-case-2013-2023]]\n",
+      "summary": "A combinação das três lentes — ESTBAN municipal, MDCR estadual (segmento_if_uf) e CPI por imóvel CAR — fornece um retrato completo sem esconder as limitações de cada base."
+    },
+    {
+      "slug": "mdcr-sicor-bcb",
+      "title": "MDCR / SICOR v2 (7 Tabelas Consolidadas)",
+      "type": "entity",
+      "path": "wiki/entities/mdcr-sicor-bcb.md",
+      "aliases": [
+        "mdcr",
+        "sicor",
+        "matriz de dados do credito rural",
+        "olinda bcb",
+        "finalidades",
+        "produtos rurais"
+      ],
+      "tags": [
+        "base-dados",
+        "mdcr",
+        "sicor",
+        "bcb",
+        "fluxo",
+        "finalidades",
+        "produtos"
+      ],
+      "sources": [
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "src/extract/mdcr.py",
+        "src/transform/mdcr.py",
+        "notebooks/credito_rural_estban_mdcr.ipynb"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "ponto-cego-lca-recursos-livres",
+        "programas-porte-produtor",
+        "instituicoes-financeiras",
+        "estban-bcb",
+        "faria-et-al-2025"
+      ],
+      "backlinks": [
+        "estoque-vs-fluxo",
+        "exposicao-municipal-vs-car",
+        "fronteiras-amazonicas-c1-c5",
+        "ponto-cego-lca-recursos-livres",
+        "estban-bcb",
+        "instituicoes-financeiras",
+        "programas-porte-produtor",
+        "assuncao-et-al-2020",
+        "faria-et-al-2025",
+        "ruggiero-pereda-pfaff-2026",
+        "confronto-plataforma-vs-cpi",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# MDCR / SICOR v2 (7 Tabelas Consolidadas)\n\n## Arquitetura de Extração e Consolidação (`2013–2023`)\nExtraídas da API OData v2 do Banco Central (Olinda/SICOR) via `src/extract/mdcr.py` (605 partições com checkpointing e divisão mensal automática) e consolidadas por `src/transform/mdcr.py` em **7 séries temporais contínuas de 132 meses (`2013/01–2023/12`)** em `data/interim/mdcr_*_2013_2023.parquet`, com **zero valores nulos** e **reconciliação de `R$ 0,00`** entre todas as tabelas equivalentes:\n\n| Tabela (`data/interim/`) | Escopo | Dimensões | Volume (`2013–2023`, nom.) | Papel analítico |\n| :--- | :---: | :---: | :---: | :--- |\n| `mdcr_contratos_municipio` | 9 UFs (`809` mun.; flag AL) | 487.951 × 28 | `R$ 445,74 bi` (**`R$ 439,89 bi` AL**) | Fato principal: 4 finalidades × Agrícola/Pecuária × programa × fonte × área |\n| `mdcr_segmento_if_uf` | 9 UFs (`300` IFs) | 78.394 × 31 | `R$ 445,74 bi` | Bancos públicos, privados **e 264 cooperativas** |\n| `mdcr_programa_subprograma_uf` | 9 UFs (`20` programas) | 36.556 × 26 | `R$ 445,74 bi` | De-para oficial de programas e subprogramas |\n| `mdcr_faixa_uf` | 9 UFs (`13` faixas) | 152.076 × 26 | `R$ 445,74 bi` | Concentração por faixa de valor do contrato |\n| `mdcr_custeio_municipio_produto` | 9 UFs (`155` prod.) | 320.297 × 21 | `R$ 241,48 bi` (`238,50 bi` AL) | Custeio municipal detalhado por cultura/produto |\n| `mdcr_investimento_municipio_produto` | 9 UFs (`220` prod.; IBGE 100% mapeado) | 538.725 × 21 | `R$ 169,69 bi` (`167,09 bi` AL) | Investimento municipal por produto (CADMU → IBGE 1:1) |\n| `mdcr_fonte_recursos_if` | **Brasil** (`600` IFs) | 316.392 × 24 | `R$ 2.374,66 bi` | Nomes oficiais de fontes (controladas vs. livres/LCA) |\n\n* **Recorte geográfico:** os 773 municípios da Amazônia Legal concentram **98,69%** do fluxo das 9 UFs (`1,31%` nos 36 mun. do MA fora da AL). Alinhando aos **10 ciclos PRODES completos (`ago/2013`–`jul/2023` → `2014–2023`)** nos 772 municípios com PRODES contínuo, o painel soma **`R$ 384,51 bi`** em **`2.074.576` contratos** (`769` mun. ativos; *Boa Esperança do Norte* = `0,0002%`).\n\n## Principais Achados de Finalidade, Atividade e Produtos (`2014–2023`)\n* **Por finalidade (`>= 10 km²/ano` / `>= 0,25% área`):**\n  - **Custeio** (`R$ 209,97 bi`, `54,6%`): **59,3%** / **46,8%**\n  - **Investimento** (`R$ 147,63 bi`, `38,4%`): **57,8%** / **47,0%**\n  - **Comercialização** (`R$ 24,56 bi`, `6,4%`): **42,0%** / **31,9%**\n  - **Industrialização** (`R$ 2,35 bi`, `0,6%`): **30,1%** / **23,8%**\n* **Por atividade (superando a quebra da ESTBAN em ago/2017):** **Agrícola** (`R$ 225,86 bi`, `58,7%`, tíquete `R$ 463k`) marca **58,3%** (`>= 10 km²`), **13,8%** (`>= 50 km²`) e **43,9%** (`>= 0,25% área`); **Pecuária** (`R$ 158,65 bi`, `41,3%`, tíquete `R$ 100k`) supera Agrícola nos cortes severo e relativo: **16,0%** (`>= 50 km²`) e **48,5%** (`>= 0,25% área`).\n* **Top produtos:** no **Custeio**, **SOJA** (`R$ 83,3 bi`, `39,7%`, exp. `64,4%`) e **BOVINOS** (`R$ 80,9 bi`, `38,5%`, exp. `56,3%`) respondem por **78,2%** do total. No **Investimento**, **BOVINOS** (`R$ 46,9 bi`, `31,8%`) lidera em exposição severa (**`20,1%`** em `>= 50 km²`), enquanto **PASTAGEM** (`R$ 4,6 bi`) marca **`56,3%`** no corte relativo (`>= 0,25% área`), e **CORREÇÃO INTENSIVA DO SOLO** (`R$ 10,7 bi`) marca `66,3%` em `>= 10 km²`.\n\n## Peculiaridades Técnicas Auditadas da API Olinda\n1. **Dupla codificação de `cd_subprograma`:** para programas recentes (ex.: Renovagro), `contratos_municipio` usa 4 dígitos (`0081..0090`) enquanto `programa_subprograma_uf` usa 6 dígitos (`113552..113561`) — códigos preservados fielmente em `interim`.\n2. **Áreas negativas pontuais:** estornos originais do BCB em `fonte_recursos_if` e `faixa_uf` preservados sem alteração silenciosa.\n\n## Ver também\n- [[ponto-cego-lca-recursos-livres]] · [[programas-porte-produtor]] · [[instituicoes-financeiras]] · [[estban-bcb]] · [[faria-et-al-2025]]\n",
+      "summary": "Extraídas da API OData v2 do Banco Central (Olinda/SICOR) via src/extract/mdcr.py (605 partições com checkpointing e divisão mensal automática) e consolidadas por src/transform/mdcr.py em 7 séries temporais contínuas de 132 meses (2013/01–2…"
+    },
+    {
+      "slug": "prodes-amazonia-legal",
+      "title": "PRODES/INPE na Amazônia Legal (2013–2023)",
+      "type": "entity",
+      "path": "wiki/entities/prodes-amazonia-legal.md",
+      "aliases": [
+        "prodes",
+        "inpe",
+        "desmatamento prodes",
+        "curva de pareto",
+        "incremento anual"
+      ],
+      "tags": [
+        "base-dados",
+        "prodes",
+        "desmatamento",
+        "pareto",
+        "amazonia-legal"
+      ],
+      "sources": [
+        "MANUAL.md",
+        "docs/dicionario_dados.md",
+        "front/public/data/prodes_amazonia_legal.json",
+        "front/public/data/mdcr_analytics_amazonia_legal.json"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "fronteiras-amazonicas-c1-c5",
+        "estoque-vs-fluxo",
+        "cpi-mourao-et-al-2024",
+        "exposicao-municipal-vs-car",
+        "resposta-central-case-2013-2023"
+      ],
+      "backlinks": [
+        "estoque-vs-fluxo",
+        "exposicao-municipal-vs-car",
+        "fronteiras-amazonicas-c1-c5",
+        "estban-bcb",
+        "angelsen-kaimowitz-1999",
+        "cpi-mourao-et-al-2024",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# PRODES/INPE na Amazônia Legal (2013–2023)\n\n## Origem e Cobertura Territorial\nExtraído via Base dos Dados (`br_inpe_prodes.municipio_bioma`, `sql/02_mun_desmatamento.sql`) e transformado por `src/transform/prodes.py` em `data/marts/prodes_amazonia_legal_municipal.parquet` (`8.492` linhas = `772` municípios × `11` anos) e `front/public/data/prodes_amazonia_legal.json`.\n\n* **Recorte municipal (772 de 773):** o IBGE registra **773** municípios na Amazônia Legal, mas **Boa Esperança do Norte/MT (`5101837`)**, emancipado recentemente, não consta na malha histórica PRODES `2013–2023`. No Maranhão, apenas **181 de 217 municípios** integram a Amazônia Legal (os 36 restantes ficam fora do recorte).\n* **Municípios multi-bioma:** **128 municípios** abrangem mais de um bioma (127 com 2 biomas; 1 com 3). Entre `2014–2023`, o incremento somou **`132.594 km²`** na Amazônia Legal: **64,2%** no Bioma Amazônia (`85.127 km²`), **34,6%** no Bioma Cerrado (`45.829 km²`) e **1,2%** no Pantanal (`1.638 km²`). Ver [[fronteiras-amazonicas-c1-c5]].\n* **Qualidade:** zero duplicatas, zero incrementos negativos e erro máximo de fechamento `|area_total - soma_componentes| = 0,05 km²` (há 131 registros pontuais de `vegetacao_natural < 0` na base original do INPE por resíduo cartográfico).\n\n## Dinâmica Anual (`2014–2023`, ciclo PRODES ago–jul)\nO incremento anual é derivado por primeira diferença sobre o estoque acumulado `desmatado` (ver [[estoque-vs-fluxo]]). A série mostra forte escalada em `2019–2022` — saltando de `9.971 km²` (`2014`) até o pico de **`17.909 km²` (`2022`)** — seguida de recuo em `2023` (**`13.261 km²`**).\n\n## Concentração Espacial — Curva de Pareto (`2014–2023`)\nO desmatamento na Amazônia Legal é altamente concentrado (paralelo municipal à concentração por imóvel de [[cpi-mourao-et-al-2024]]):\n* **Top 10 municípios (`1,3%`):** **21,3%** do desmatamento (`28.294 km²`) — líderes: Altamira/PA (`4.747 km²`), Porto Velho/RO (`3.834 km²`), São Félix do Xingu/PA (`3.760 km²`), Lábrea/AM (`3.483 km²`), Apuí/AM (`2.520 km²`), Colniza/MT (`2.279 km²`), Novo Progresso/PA (`2.016 km²`) e **Balsas/MA** (`1.920 km²`, Cerrado).\n* **Top 50 municípios (`6,5%`):** **47,4%** do desmatamento (e **51,4%** do crédito MDCR exposto sob `>= 10 km²`).\n* **Top 100 municípios (`13,0%`):** **63,3%** do desmatamento (e **71,8%** do crédito MDCR exposto).\n* **Top 200 municípios (`25,9%`):** **81,7%** do desmatamento.\n\n## Calibração de Limiares\nVer tabela completa em [[exposicao-municipal-vs-car]]: `> 0 km²` marca **88,9%** dos municípios-ano (pouco discriminante), enquanto **`>= 10 km²/ano`** marca **34,8%** e captura **91,0%** de todo o desmatamento.\n\n## Ver também\n- [[estoque-vs-fluxo]] · [[exposicao-municipal-vs-car]] · [[fronteiras-amazonicas-c1-c5]] · [[resposta-central-case-2013-2023]]\n",
+      "summary": "Extraído via Base dos Dados (br_inpe_prodes.municipio_bioma, sql/02_mun_desmatamento.sql) e transformado por src/transform/prodes.py em data/marts/prodes_amazonia_legal_municipal.parquet (8.492 linhas = 772 municípios × 11 anos) e front/pub…"
+    },
+    {
+      "slug": "programas-porte-produtor",
+      "title": "Programas e Porte do Produtor (Pronaf, Pronamp, ABC e Faixas)",
+      "type": "entity",
+      "path": "wiki/entities/programas-porte-produtor.md",
+      "aliases": [
+        "porte do produtor",
+        "pronaf",
+        "pronamp",
+        "abc",
+        "renovagro",
+        "sem programa",
+        "faixa de valor"
+      ],
+      "tags": [
+        "porte",
+        "programas",
+        "pronaf",
+        "pronamp",
+        "abc",
+        "mdcr"
+      ],
+      "sources": [
+        "front/public/data/mdcr_analytics_amazonia_legal.json",
+        "references/03_2020_assuncao_et_al_effect_of_rural_credit_on_deforestation.pdf",
+        "references/04_2024-07_mourao_et_al_car_a_car_credito_rural_desmatamento.pdf",
+        "references/05_2024-10_faria_et_al_rural_credit_policy_deforestation_brazil.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "mdcr-sicor-bcb",
+        "exposicao-municipal-vs-car",
+        "cpi-mourao-et-al-2024",
+        "assuncao-et-al-2020"
+      ],
+      "backlinks": [
+        "exposicao-municipal-vs-car",
+        "mdcr-sicor-bcb",
+        "assuncao-et-al-2020",
+        "faria-et-al-2025",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Programas e Porte do Produtor (Pronaf, Pronamp, ABC e Faixas)\n\nComo o [[mdcr-sicor-bcb|MDCR]] não traz a área do imóvel rural (CAR), o projeto avalia o porte por **duas lentes complementares**: o enquadramento oficial de **programa no nível municipal** (`mdcr_contratos_municipio`) e as **13 faixas de valor do contrato no nível estadual** (`mdcr_faixa_uf`).\n\n## 1. Enquadramento por Programa na Amazônia Legal (`2014–2023`, ciclos PRODES)\n\n| Grupo de Porte / Programa | Volume (`R$` bi) | % Volume | % Contratos | Tíquete médio | Exp. `>= 10 km²` | Exp. `>= 50 km²` | Exp. `>= 0,25% área` |\n| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| **Sem Programa (Empresarial / Grande)** (`0999`) | 282,22 | **73,4%** | 20,2% | `R$ 673,0 mil` | 57,7% | 14,3% | 45,2% |\n| **Pronaf (Familiar / Pequeno)** (`0001`) | 37,42 | **9,7%** | **68,7%** | `R$ 26,3 mil` | 55,2% | **20,7%** | 50,4% |\n| **Pronamp (Médio Produtor)** (`0050`) | 30,23 | 7,9% | 7,3% | `R$ 200,8 mil` | 55,8% | 14,0% | 48,7% |\n| **Outros Programas Empresariais** *(Moderfrota, PCA etc.)* | 27,10 | 7,1% | 3,1% | `R$ 423,2 mil` | 58,2% | 11,5% | 40,9% |\n| **Linhas Verdes (ABC / Renovagro / FNO-ABC)** | 7,53 | **2,0%** | 0,7% | `R$ 497,0 mil` | **62,8%** | 14,8% | **51,1%** |\n\n### Leitura Crítica à Luz da Literatura\n* **Assimetria extrema de volume vs. contratos:** o bloco empresarial (**Sem Programa + Outros Empresariais**) concentra **80,5% do volume financeiro** em apenas **23,3%** dos contratos; o **Pronaf** reúne **68,7% dos contratos** (`1,43 milhão`), mas menos de **10% do dinheiro**.\n* **Por que o Pronaf marca `20,7%` em `>= 50 km²/ano`?** Esse número é um alerta clássico de **[[exposicao-municipal-vs-car|falácia ecológica]]**: milhares de agricultores familiares vivem nos mesmos municípios gigantes da fronteira ativa (Altamira, Porto Velho, São Félix do Xingu, Lábrea). No nível do imóvel ([[cpi-mourao-et-al-2024]]), **os 5% maiores imóveis** (média `510 ha` vs. `52 ha`) respondem por **74%** do desmatamento associado ao crédito, e na evidência causal de [[assuncao-et-al-2020]] apenas **grandes contratos de pecuária (`>p75`)** reagiram à Res. 3.545.\n* **Linhas Verdes (`ABC / Renovagro`):** ainda representam apenas **2,0%** do crédito da Amazônia Legal (`R$ 7,53 bi`), mas operam fortemente em municípios sob pressão (`62,8%` em `>= 10 km²`), refletindo demanda por recuperação de pastagens e intensificação justamente no arco de expansão.\n\n## 2. Concentração por Faixa de Valor do Contrato (`mdcr_faixa_uf`, 9 UFs, `2013–2023`)\n* **`Até R$ 50 mil`:** **65,7%** dos contratos (`1,65 milhão`), mas apenas **4,3%** do volume (`R$ 19,3 bi`).\n* **`R$ 50 mil a 500 mil`:** `26,7%` dos contratos e `26,0%` do volume (`R$ 115,8 bi`).\n* **`Acima de R$ 500 mil` (3 faixas superiores):** apenas **7,6% dos contratos** concentram **69,7% de todo o dinheiro** (`R$ 310,7 bi`) — sendo que **`0,25%` dos contratos (`> R$ 5 milhões`, tíquete médio `R$ 11,0 milhões`) absorvem `15,3%` (`R$ 68,0 bi`)** do total!\n\n## Ver também\n- [[mdcr-sicor-bcb]] · [[exposicao-municipal-vs-car]] · [[cpi-mourao-et-al-2024]] · [[assuncao-et-al-2020]]\n",
+      "summary": "Como o MDCR não traz a área do imóvel rural (CAR), o projeto avalia o porte por duas lentes complementares: o enquadramento oficial de programa no nível municipal (mdcr_contratos_municipio) e as 13 faixas de valor do contrato no nível estad…"
+    },
+    {
+      "slug": "regulacao-cmn-mcr",
+      "title": "Regulação Socioambiental do Crédito Rural (CMN / MCR)",
+      "type": "entity",
+      "path": "wiki/entities/regulacao-cmn-mcr.md",
+      "aliases": [
+        "cmn 3545",
+        "cmn 5081",
+        "cmn 5193",
+        "mcr 2-9",
+        "resolucao 3.545",
+        "resolucao 5.193",
+        "pl 205"
+      ],
+      "tags": [
+        "regulacao",
+        "cmn",
+        "mcr",
+        "politica-publica",
+        "governanca"
+      ],
+      "sources": [
+        "references/03_2020_assuncao_et_al_effect_of_rural_credit_on_deforestation.pdf",
+        "references/07_2025-06_souza_et_al_nt_cmn_5193_2024_credito_rural_sustentabilidade.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "assuncao-et-al-2020",
+        "cpi-souza-et-al-2024",
+        "cpi-souza-et-al-2025",
+        "cpi-mourao-et-al-2024",
+        "ponto-cego-lca-recursos-livres",
+        "instituicoes-financeiras"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "ponto-cego-lca-recursos-livres",
+        "assuncao-et-al-2020",
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2025",
+        "resposta-central-case-2013-2023"
+      ],
+      "content": "# Regulação Socioambiental do Crédito Rural (CMN / MCR)\n\n## Linha do Tempo Normativa (`2008–2027`)\nAmparada nas Leis nº 4.595/1964, 4.829/1965 e 8.171/1991 (Política Agrícola), a regulação socioambiental do crédito rural no Manual de Crédito Rural (MCR) evoluiu por sete marcos principais:\n\n1. **2008 — Res. CMN nº 3.545/2008 ([[assuncao-et-al-2020]]):** exigência de regularidade fundiária (CCIR — vinculante) e ambiental/embargos no **Bioma Amazônia** (vigência obrigatória em `1º/jul/2008`), com isenções a pequenos produtores. Evitou ~60% do desmatamento na faixa de fronteira `<100 km` (`2009–2011`).\n2. **2020–2023 — Incentivos positivos no Plano Safra (`CMN 4.883/2020` a `5.102/2023`):** limites maiores/melhores condições para imóveis com CAR analisado ou em PRA.\n3. **Set/2021 — Res. BCB nº 140/2021:** cria a Seção **MCR 2-9** (Impedimentos Sociais, Ambientais e Climáticos: CAR suspenso/cancelado, UCs, TIs, quilombolas, trabalho escravo e embargos).\n4. **Fev/2023 — Circular BNDES nº 57/2022:** BNDES passa a bloquear operações com desmatamento ilegal via sensoriamento remoto (e em mar/2024 amplia embargos para o **CPF/CNPJ do tomador**, Circular nº 76/2023; [[cpi-souza-et-al-2024]]).\n5. **Jun/2023 (vigência jan/2024) — Res. CMN nº 5.081/2023:** estende vedação por embargos (federais e estaduais no IBAMA) para **todos os biomas** e para o **imóvel inteiro**, e proíbe crédito em **Florestas Públicas Não Destinadas (\"Tipo B\")**, salvo imóveis titulados ou `<= 4 módulos fiscais` com regularização deferida pelo Incra.\n6. **Jul/2024 — Res. CMN nº 5.158/2024:** flexibiliza embargos em imóveis coletivos (assentamentos/PCTs) e cria regra transitória para o RS.\n7. **Fim de 2024 — Res. CMN nº 5.193/2024 (`2025 → 2/jan/2026 → 2027`) ([[cpi-souza-et-al-2025]]):** grande reforma no MCR 2-9, acompanhada em 2025 pelo **PL nº 205/2025** (que tenta transferir regras do CMN para lei federal, reduzindo agilidade regulatória).\n\n## Balanço da Res. CMN 5.193/2024 (`[[cpi-souza-et-al-2025]]`)\n* **Avanços concretos:**\n  1. **Veto inédito a projetos com supressão de vegetação nativa** (mesmo legalmente autorizada) em crédito controlado/direcionado;\n  2. **Checagem obrigatória MMA/PRODES-INPE a partir de `2/jan/2026`** para desmatamento **pós-31/jul/2019**, exigindo ASV ou PRA/PRAD/TAC (supera cobertura `< 5%` dos embargos IBAMA mostrada em [[cpi-mourao-et-al-2024]]);\n  3. Calibragem permitindo projetos públicos de irrigação (áreas não embargadas) e projetos de recuperação vegetal;\n  4. Cláusula de desclassificação contratual (MCR 2-8) e estímulo à atualização do Cadastro Nacional de Florestas Públicas.\n* **Brechas e retrocessos críticos:**\n  1. **Exclusão dos recursos livres / LCA:** vale apenas para as 6 fontes controladas/direcionadas — deixando de fora **51,1%** do crédito rural amazônico de 2023 ([[ponto-cego-lca-recursos-livres]]);\n  2. **Fungibilidade / escopo no projeto:** o veto à supressão cobre só o empreendimento/gleba, não o imóvel inteiro;\n  3. **Corte pós-jul/2019:** deixa de fora 11 anos pós-Código Florestal (`2008–2019` = **19%** do volume subsidiado em [[cpi-souza-et-al-2024]]);\n  4. **Laudo técnico privado:** permite contestar dados oficiais do PRODES/INPE;\n  5. **Exceção de embargos até 2027:** libera imóveis embargados em regularização (9 requisitos, teto `<= 5%` ou `20 ha` pós-jan/2025) sem monitoramento contínuo da regeneração;\n  6. **Retrocesso em Florestas Públicas Tipo B:** amplia exceção de **`4 → 15 módulos fiscais`** (até ~1.500 ha) e **remove a exigência de deferimento do Incra** (risco de grilagem);\n  7. **Sem sanções às instituições financeiras** que descumpram as regras.\n\n## Ver também\n- [[ponto-cego-lca-recursos-livres]] · [[cpi-souza-et-al-2025]] · [[assuncao-et-al-2020]] · [[instituicoes-financeiras]]\n",
+      "summary": "Amparada nas Leis nº 4.595/1964, 4.829/1965 e 8.171/1991 (Política Agrícola), a regulação socioambiental do crédito rural no Manual de Crédito Rural (MCR) evoluiu por sete marcos principais:"
+    },
+    {
+      "slug": "angelsen-kaimowitz-1999",
+      "title": "Angelsen & Kaimowitz (1999) — World Bank Research Observer",
+      "type": "source",
+      "path": "wiki/sources/angelsen-kaimowitz-1999.md",
+      "aliases": [
+        "angelsen 1999",
+        "kaimowitz 1999",
+        "art 01",
+        "146 modelos",
+        "causas do desmatamento"
+      ],
+      "tags": [
+        "literatura",
+        "teoria",
+        "desmatamento",
+        "revisao",
+        "fao"
+      ],
+      "sources": [
+        "references/01_1999_angelsen_kaimowitz_rethinking_causes_of_deforestation.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "causalidade-vs-exposicao",
+        "estoque-vs-fluxo",
+        "prodes-amazonia-legal",
+        "assuncao-et-al-2020",
+        "ruggiero-pereda-pfaff-2026"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "estoque-vs-fluxo"
+      ],
+      "content": "# Angelsen & Kaimowitz (1999) — *Rethinking the Causes of Deforestation*\n\n* **Referência:** Angelsen, A., & Kaimowitz, D. (1999). *Rethinking the Causes of Deforestation: Lessons from Economic Models*. **The World Bank Research Observer**, 14(1), 73–98. (CIFOR.)\n* **Tipo / Escopo:** Revisão teórica e empírica de **146 modelos econômicos formais** (33 micro, 33 regionais, 80 nacionais/multipaís) sobre desmatamento tropical (remoção completa e de longo prazo da cobertura arbórea).\n\n## Principais Contribuições\n1. **Arquitetura em 3 níveis causais (Figura 1):** separa (i) **Fontes** (agentes + variáveis de escolha — pastagens dominam na América Latina), (ii) **Causas imediatas** (*parâmetros de decisão*: preços, salários *off-farm*, **crédito**, tecnologia, estradas, *homesteading*) e (iii) **Causas subjacentes** (população, renda, câmbio, ajuste estrutural, P&D agregado). Misturar níveis na mesma regressão gera má especificação e multicolinearidade ([[causalidade-vs-exposicao]]).\n2. **Crítica às regressões multipaís (38 estudos):**\n   - **Circularidade da FAO (1992):** só **21 de 90 países** tinham `>= 2` inventários florestais; a FAO projetou os demais com densidade populacional, invalidando regressões que usam população para prever dados da FAO (Rudel & Roper, 1997).\n   - **Erro Estoque vs. Fluxo:** usar % de cobertura florestal restante (estoque) como *proxy* de desmatamento anual (fluxo) distorce as inferências (Kummer & Sham, 1994) — ver [[estoque-vs-fluxo]].\n3. **Efeito do crédito rural (Tabela 2):** **teoricamente indeterminado** (pode financiar intensificação ou abertura extensiva), mas na evidência empírica da América Latina associa-se positivamente ao desmatamento (Andersen, 1997; Pfaff, 1997), com exceção de domicílios indígenas na Bolívia/Honduras (Godoy et al., 1996, 1997).\n4. **Achados mais sólidos:** preços agrícolas altos e estradas (queda acentuada além de `2–3 km`) aumentam o desmatamento; **salários / emprego *off-farm*** e **tecnologia aplicada fora da fronteira** (via equilíbrio geral) reduzem o desmatamento com ganho social (*win-win* real).\n5. **Seis teses convencionais questionadas:** população como causa nº 1, pobreza como motor primário (derrubar exige capital), ajuste estrutural *win-win*, valorização da madeira como proteção, titulação sob *homesteading* e intensificação irrestrita na fronteira.\n\n## Conexão com o Projeto\nFornece a fundação conceitual de [[estoque-vs-fluxo]] (`incremento_km2` vs. `desmatado_km2` em [[prodes-amazonia-legal]]) e explica por que o sinal do crédito varia por contexto, abrindo caminho para [[assuncao-et-al-2020]] e [[ruggiero-pereda-pfaff-2026]].\n",
+      "summary": "Referência: Angelsen, A., & Kaimowitz, D. (1999). Rethinking the Causes of Deforestation: Lessons from Economic Models*. The World Bank Research Observer, 14(1), 73–98. (CIFOR.)"
+    },
+    {
+      "slug": "assuncao-et-al-2020",
+      "title": "Assunção et al. (2020) — The Economic Journal (e nota sobre 2013)",
+      "type": "source",
+      "path": "wiki/sources/assuncao-et-al-2020.md",
+      "aliases": [
+        "assuncao 2020",
+        "assuncao 2013",
+        "art 02",
+        "art 03",
+        "resolucao 3545",
+        "did fronteira"
+      ],
+      "tags": [
+        "literatura",
+        "causal",
+        "did",
+        "2sls",
+        "pecuaria",
+        "resolucao-3545"
+      ],
+      "sources": [
+        "references/03_2020_assuncao_et_al_effect_of_rural_credit_on_deforestation.pdf",
+        "references/02_2013_assuncao_et_al_does_credit_affect_deforestation_summary.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "regulacao-cmn-mcr",
+        "causalidade-vs-exposicao",
+        "mdcr-sicor-bcb",
+        "programas-porte-produtor",
+        "estoque-vs-fluxo",
+        "ruggiero-pereda-pfaff-2026"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "estoque-vs-fluxo",
+        "programas-porte-produtor",
+        "regulacao-cmn-mcr",
+        "angelsen-kaimowitz-1999"
+      ],
+      "content": "# Assunção et al. (2020) — *The Effect of Rural Credit on Deforestation*\n\n* **Referência:** Assunção, J., Gandour, C., Rocha, R., & Rocha, R. (2020). *The Effect of Rural Credit on Deforestation: Evidence from the Brazilian Amazon*. **The Economic Journal**, 130(626), 290–330.\n* **Tipo / Método:** Estudo **causal** combinando **Diferenças-em-Diferenças (DiD)** na borda do Bioma Amazônia com **Variáveis Instrumentais (2SLS)** avaliando a [[regulacao-cmn-mcr|Res. CMN nº 3.545/2008]] (vigência obrigatória em `1º/jul/2008`).\n\n## Desenho Empírico e Amostra\n* **Amostra benchmark (`<100 km` da fronteira do Bioma Amazônia):** **175 municípios** (`141` pecuários, `34` agrícolas; `1.575` obs.), período **`2003–2011`** organizado em **Anos PRODES** (`ago/t-1`–`jul/t`; pós-política = `2009–2011`). Exclui municípios cortados pela borda do bioma e sem variação no desmatamento.\n* **Bases:** PRODES/INPE (com controle obrigatório de **áreas não observáveis/nuvens**) + microdados restritos do RECOR/BCB (no município do estabelecimento). Controles: índices exógenos de preços (Paraná × PAM/PPM), UCs/TIs, municípios prioritários, multas (`t-1`) e embargos.\n\n## Principais Resultados Quantitativos\n* **Desmatamento evitado (Forma Reduzida, Tab. 2 col. 4):** `-0,529***` DP → **`2.000 km²` evitados (`-60%`)** em `2009–2011` (`<50 km`: `-0,556***`; `<200 km`: `-0,382***`). Efeito concentrado em **municípios pecuários** (`-0,598***`) e nulo em agrícolas (`-0,216`, ns; Tab. 4).\n* **Crédito rural restringido (1º Estágio, Tab. 5 col. 4):** `-0,397***` DP → **`-R$ 579 milhões` (`-16%`)**, com **75% da queda vinda da pecuária** (`-0,517***` pecuária vs. `-0,105` ns lavoura; Tab. 7). Por porte (nº de contratos), apenas **Grandes Contratos de Pecuária (`>p75`)** foram significativos (`-0,597***`).\n* **OLS vs. 2SLS (Tab. 10 col. 3 — alerta metodológico central):** em OLS o coeficiente dá **`-0,016` (zero estatístico)**; em **2SLS**, **+1 DP no crédito causa `+1,331***` DP no desmatamento** (ver [[causalidade-vs-exposicao]]).\n* **Ausência de *leakage* e sem perda de PIB (Seç. 6.2–6.3, Tab. C1):** só `108/62.421` (`0,17%`) produtores migraram crédito para fora do bioma (simétrico ao fluxo inverso `106/60.091`); sem efeito negativo em `ln(PIB total)` (`-0,018`), `ln(PIB agro)` (`+0,030`) ou densidade bovina (`-0,023`).\n* **Lacuna não estimada:** o artigo **não** desagrega custeio vs. investimento — lacuna preenchida descritivamente pelo [[mdcr-sicor-bcb|MDCR]] do projeto.\n\n## Nota de Triagem: Absorção de Assunção, Gandour & Rocha (2013)\nO sumário executivo de 2013 (`references/02_2013_...pdf`, 5 pp., baseado no WP de 2012) não reporta equações nem erros-padrão e foi metodologicamente superado por esta publicação de 2020. Ele é preservado aqui apenas para conciliar dois pontos:\n1. Os números famosos no debate público (**`R$ 2,9 bilhões`** restringidos em `2008–2011` — `R$ 2,6 bi` pecuária — e **`2.783 km²` / `-15%`** evitados em `2009–2011`) referem-se ao contrafactual preliminar do **Bioma Amazônia inteiro** (2013), distintos da faixa `<100 km` do *Economic Journal* (2020).\n2. Registra **picos mensais de antecipação em abril e junho de 2008** (antes da vigência em mai/jul) e queda concentrada em contratos **não-Pronaf** (ver [[programas-porte-produtor]]).\n\n## Ver também\n- [[causalidade-vs-exposicao]] · [[regulacao-cmn-mcr]] · [[estoque-vs-fluxo]] · [[ruggiero-pereda-pfaff-2026]]\n",
+      "summary": "Referência: Assunção, J., Gandour, C., Rocha, R., & Rocha, R. (2020). The Effect of Rural Credit on Deforestation: Evidence from the Brazilian Amazon*. The Economic Journal, 130(626), 290–330."
+    },
+    {
+      "slug": "cpi-mourao-et-al-2024",
+      "title": "Mourão, Stussi & Souza (Jul/2024) — CPI (CAR a CAR I)",
+      "type": "source",
+      "path": "wiki/sources/cpi-mourao-et-al-2024.md",
+      "aliases": [
+        "mourao 2024",
+        "car a car 1",
+        "art 04",
+        "15% cpi",
+        "embargos ibama 5%",
+        "top 5% 74%"
+      ],
+      "tags": [
+        "literatura",
+        "cpi",
+        "exposicao",
+        "car",
+        "embargos",
+        "biomas",
+        "concentracao"
+      ],
+      "sources": [
+        "references/04_2024-07_mourao_et_al_car_a_car_credito_rural_desmatamento.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "cpi-souza-et-al-2024",
+        "regulacao-cmn-mcr",
+        "ponto-cego-lca-recursos-livres",
+        "confronto-plataforma-vs-cpi",
+        "exposicao-municipal-vs-car",
+        "prodes-amazonia-legal"
+      ],
+      "backlinks": [
+        "estoque-vs-fluxo",
+        "exposicao-municipal-vs-car",
+        "fronteiras-amazonicas-c1-c5",
+        "ponto-cego-lca-recursos-livres",
+        "prodes-amazonia-legal",
+        "programas-porte-produtor",
+        "regulacao-cmn-mcr",
+        "cpi-souza-et-al-2024",
+        "cpi-souza-et-al-2025",
+        "confronto-plataforma-vs-cpi"
+      ],
+      "content": "# Mourão, Stussi & Souza (Jul/2024) — *CAR a CAR I* (CPI/PUC-Rio)\n\n* **Referência:** Mourão, J., Stussi, M., & Souza, P. (2024). *CAR a CAR: A Relação Entre o Crédito Rural Subsidiado e o Desmatamento*. Rio de Janeiro: Climate Policy Initiative (jul. 2024, 15 pp.).\n* **Tipo / Dados:** Estudo descritivo de **exposição no nível de imóvel rural (CAR)** cruzando SICOR público (apenas crédito subsidiado/Proagro), SICAR/MGI (extração nov/2023; só `2,7%` analisados), PRODES/INPE (`> 1 ha`, todos os biomas) e embargos ativos do IBAMA nos **Anos PRODES `2020–2022`** (média anual, Brasil).\n\n## Achados Exclusivos (Não Reproduzidos em [[cpi-souza-et-al-2024]])\n1. **Exposição no triênio `2020–2022`:** **`15%`** do volume subsidiado (**`R$ 14 bilhões/ano`** de `R$ 93 bilhões/ano`) foi para imóveis com desmatamento no período — representando apenas **`7%`** das propriedades financiadas (**`64.747`** de `874.184`/ano), mas **`31%`** de todas as propriedades que desmatam no Brasil e **`3.685 a 4.803 km²/ano`** (`14%–17%` do desmatamento total brasileiro, corrigindo sobreposições de CAR por *lower/upper bound*).\n2. **Concentração extrema nos maiores imóveis (Fig. 4):** área média de **`510 ha`** nas propriedades financiadas que desmatam vs. **`52 ha`** nas demais (**~10× maior**). Os **5% maiores imóveis financiados** concentram **`74%`** do desmatamento associado ao crédito (`top 10% = 84%`; `top 20% = 92%`).\n3. **Assimetria entre Biomas (Box p. 9 + Fig. 5):**\n   - **Cerrado:** `30%` do crédito total e `33%` do desmatamento total, mas **`47%` do crédito associado** e **`50%` do desmatamento associado**;\n   - **Amazônia:** `14%` do crédito total e `49%` do desmatamento total, respondendo por **`17%` do desmatamento associado** e `~19%` do crédito associado;\n   - **Mata Atlântica:** `42%` do crédito total, mas apenas `14%` do crédito associado e `5%` do desmatamento associado.\n4. **Insuficiência dos embargos IBAMA (pp. 4, 10–11):** **menos de `5%`** da área desmatada em `2020–2022` tinha embargo vigente. Mesmo aplicando retroativamente a [[regulacao-cmn-mcr|Res. CMN 5.081/2023]], apenas **`939` das `64.747` propriedades/ano (`1,45%`)** seriam bloqueadas — barrando só **`R$ 435 milhões/ano`** e deixando `R$ 13,6 bi/ano` desimpedidos.\n\n## Limitações Relevantes\nExclui recursos livres ([[ponto-cego-lca-recursos-livres]]), não separa desmatamento legal (ASV) de ilegal, não abre finalidade/programa/atividade (usando só área do CAR como porte) e não distingue ordem cronológica antes vs. depois (coberta depois por [[cpi-souza-et-al-2024]]).\n\n## Ver também\n- [[cpi-souza-et-al-2024]] · [[confronto-plataforma-vs-cpi]] · [[exposicao-municipal-vs-car]] · [[prodes-amazonia-legal]]\n",
+      "summary": "Referência: Mourão, J., Stussi, M., & Souza, P. (2024). CAR a CAR: A Relação Entre o Crédito Rural Subsidiado e o Desmatamento*. Rio de Janeiro: Climate Policy Initiative (jul. 2024, 15 pp.)."
+    },
+    {
+      "slug": "cpi-souza-et-al-2024",
+      "title": "Souza et al. (Dez/2024) — CPI (Credit Where It's Due)",
+      "type": "source",
+      "path": "wiki/sources/cpi-souza-et-al-2024.md",
+      "aliases": [
+        "souza 2024",
+        "credit where its due",
+        "car a car 2",
+        "art 06",
+        "36% cpi",
+        "17% vs 7%"
+      ],
+      "tags": [
+        "literatura",
+        "cpi",
+        "exposicao",
+        "car",
+        "gleba",
+        "bancos",
+        "cooperativas"
+      ],
+      "sources": [
+        "references/06_2024-12_souza_et_al_credit_where_its_due.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "instituicoes-financeiras",
+        "ponto-cego-lca-recursos-livres",
+        "cpi-mourao-et-al-2024",
+        "confronto-plataforma-vs-cpi",
+        "cpi-souza-et-al-2025"
+      ],
+      "backlinks": [
+        "estoque-vs-fluxo",
+        "exposicao-municipal-vs-car",
+        "ponto-cego-lca-recursos-livres",
+        "instituicoes-financeiras",
+        "regulacao-cmn-mcr",
+        "cpi-mourao-et-al-2024",
+        "cpi-souza-et-al-2025",
+        "confronto-plataforma-vs-cpi"
+      ],
+      "content": "# Souza et al. (Dez/2024) — *Credit Where It's Due* (CPI/PUC-Rio)\n\n* **Referência:** Souza, P., Stussi, M., Mourão, J., & Oliveira, W. (2024). *Credit Where It's Due: Financial Institutions and Credit for Deforested Properties* (em PT: *CAR a CAR: As Instituições Financeiras e o Crédito para Propriedades com Desmatamento*). Rio de Janeiro: CPI (dez. 2024, 13 pp.).\n* **Tipo / Dados:** Estudo descritivo de **exposição por imóvel rural (CAR) e por instituição financeira** cruzando SICOR subsidiado (**Anos PRODES `2020–2024`**, valores deflacionados pelo **IPCA jul/2024**; `R$ 567,7 bi` com CAR de `R$ 628,9 bi` totais), SICAR (nov/2023) e **PRODES `2009–2023`** (todo o histórico pós-Código Florestal, `> 1 ha`). Nas operações multi-CAR (`6%`), usa apenas o maior CAR (*lower bound*).\n\n## Principais Achados\n1. **36% do crédito subsidiado em imóveis com desmatamento pós-2008 (Fig. 1):** **`R$ 205,6 bilhões`** de `R$ 567,7 bilhões` com CAR — decompostos por ano mais recente de desmate em **`17%` (`2020–2023`)**, **`15%` (`2013–2019`)** e **`4%` (`2009–2012`)**. Em termos reais, o crédito exposto cresceu **`+56%`** (`2020→2024`), acima do crédito total com CAR (`+51%`).\n2. **Imóvel inteiro (`17%`) vs. Gleba declarada (`7%`) (p. 5):** no mesmo recorte `2020–2023`, monitorar apenas a gleba financiada (coordenadas autodeclaradas × MapBiomas Alerta) captura menos da metade da exposição do imóvel inteiro (CAR × PRODES), pois o produtor pode declarar apenas parcelas já consolidadas.\n3. **Reincidência pós-crédito (Fig. 2):** na coorte de `2020`, `20%` desmataram só antes, **`12%` antes e depois** e `3%` só depois (**`15%`** com desmatamento posterior à contratação).\n4. **Ranking de Instituições Financeiras (`2024`, `R$ 47,6 bi` expostos; Fig. 3, Box 1):**\n   - **Bancos públicos + cooperativas respondem por `91%`** (`R$ 43,4 bi`), e privados por ~`9%`.\n   - Maiores percentuais na própria carteira: **BASA (`70,8%`)**, **Rabobank (`63%`)**, **BNB (`51,9%`)**, **Caixa (`49%`)**, **Banrisul (`48%`)**, **Itaú (`48%`)**, **Banco do Brasil (`36%`, maior volume absoluto)**, **Santander (`36%`)**, **Sicredi (`~21%`)** e **Cooperativas de crédito (`~20–21%`, 2º maior volume total)**. Ver [[instituicoes-financeiras]].\n5. **Argumento fiscal sobre recursos livres (p. 5):** mesmo fora do SICOR público, recursos livres têm isenção de **IOF** e **IR na LCA** e deveriam entrar nas PRSACs ([[ponto-cego-lca-recursos-livres]]). Recomenda embargos no **CPF/CNPJ do tomador** (modelo BNDES mar/2024).\n\n## Ver também\n- [[cpi-mourao-et-al-2024]] · [[confronto-plataforma-vs-cpi]] · [[instituicoes-financeiras]] · [[cpi-souza-et-al-2025]]\n",
+      "summary": "Referência: Souza, P., Stussi, M., Mourão, J., & Oliveira, W. (2024). Credit Where It's Due: Financial Institutions and Credit for Deforested Properties (em PT: CAR a CAR: As Instituições Financeiras e o Crédito para Propriedades com Desmat…"
+    },
+    {
+      "slug": "cpi-souza-et-al-2025",
+      "title": "Souza, Lopes & Cozendey (Jun/2025) — CPI (NT CMN 5.193/2024)",
+      "type": "source",
+      "path": "wiki/sources/cpi-souza-et-al-2025.md",
+      "aliases": [
+        "souza 2025",
+        "nt cmn 5193",
+        "art 07",
+        "nota tecnica 5193",
+        "florestas tipo b"
+      ],
+      "tags": [
+        "literatura",
+        "cpi",
+        "regulacao",
+        "cmn-5193",
+        "lca",
+        "grilagem"
+      ],
+      "sources": [
+        "references/07_2025-06_souza_et_al_nt_cmn_5193_2024_credito_rural_sustentabilidade.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "regulacao-cmn-mcr",
+        "cpi-mourao-et-al-2024",
+        "ponto-cego-lca-recursos-livres",
+        "cpi-souza-et-al-2024"
+      ],
+      "backlinks": [
+        "ponto-cego-lca-recursos-livres",
+        "regulacao-cmn-mcr",
+        "cpi-souza-et-al-2024"
+      ],
+      "content": "# Souza, Lopes & Cozendey (Jun/2025) — Nota Técnica CMN 5.193/2024 (CPI)\n\n* **Referência:** Souza, P., Lopes, C. L., & Cozendey, G. (2025). *Crédito Rural e Sustentabilidade: Avanços e Retrocessos da Resolução CMN nº 5.193/2024*. Nota Técnica, CPI/PUC-Rio (jun. 2025, 10 pp.).\n* **Tipo / Escopo:** Análise **jurídico-regulatória** das mudanças no MCR 2-9 introduzidas pela [[regulacao-cmn-mcr|Res. CMN nº 5.193/2024]] (vigência escalonada `2025 → 2/jan/2026 → 2027`) e do risco institucional do **PL nº 205/2025**.\n\n## Principais Avanços Identificados\n1. **Veto inédito a projetos com supressão de vegetação nativa** (mesmo legal) em crédito com recursos controlados/direcionados.\n2. **Checagem obrigatória via PRODES/INPE (base MMA) a partir de `2/jan/2026`** para supressão após **`31/jul/2019`**, exigindo ASV ou regularização (PRA/PRAD/TAC) — superando o limite dos embargos (`< 5%` em [[cpi-mourao-et-al-2024]]).\n3. Permissão calibrada para projetos públicos de irrigação e projetos de recuperação vegetal em áreas embargadas, e previsão de **desclassificação contratual (MCR 2-8)**.\n\n## Principais Brechas e Retrocessos Críticos\n1. **Exclusão de recursos livres / LCA (pp. 2, 4–5, nota 6):** as travas valem só para as 6 fontes controladas/direcionadas — deixando de fora **`51,1%`** do crédito rural amazônico de 2023 segundo nossos dados ([[ponto-cego-lca-recursos-livres]]).\n2. **Escopo restrito ao projeto/gleba no veto à supressão:** vulnerável à fungibilidade do dinheiro.\n3. **Data de corte pós-31/jul/2019:** deixa de fora 11 anos de desmatamento pós-2008 (`19%` do volume subsidiado em [[cpi-souza-et-al-2024]]).\n4. **Laudo técnico privado:** permite contestar dados oficiais do INPE/PRODES.\n5. **Flexibilização de embargos até 2027:** 9 requisitos cumulativos (teto `<= 5%` ou `20 ha` pós-jan/2025), mas sem monitoramento contínuo da regeneração.\n6. **Florestas Públicas Não Destinadas (\"Tipo B\"):** amplia exceção de **`4 → 15 módulos fiscais`** (até ~1.500 ha) e **elimina exigência de deferimento do Incra**, estimulando grilagem.\n7. **Ausência de sanções às IFs** e ameaça do **PL nº 205/2025** de engessar impedimentos em lei federal.\n\n## Ver também\n- [[regulacao-cmn-mcr]] · [[ponto-cego-lca-recursos-livres]] · [[cpi-souza-et-al-2024]]\n",
+      "summary": "Referência: Souza, P., Lopes, C. L., & Cozendey, G. (2025). Crédito Rural e Sustentabilidade: Avanços e Retrocessos da Resolução CMN nº 5.193/2024*. Nota Técnica, CPI/PUC-Rio (jun. 2025, 10 pp.)."
+    },
+    {
+      "slug": "faria-et-al-2025",
+      "title": "Faria et al. (2025) — EEPS",
+      "type": "source",
+      "path": "wiki/sources/faria-et-al-2025.md",
+      "aliases": [
+        "faria 2025",
+        "art 05",
+        "eeps",
+        "mdcr pecuaria 2013 2019",
+        "ratio bias"
+      ],
+      "tags": [
+        "literatura",
+        "econometrico",
+        "correlacional",
+        "mdcr",
+        "pecuaria",
+        "lca"
+      ],
+      "sources": [
+        "references/05_2024-10_faria_et_al_rural_credit_policy_deforestation_brazil.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "mdcr-sicor-bcb",
+        "causalidade-vs-exposicao",
+        "ponto-cego-lca-recursos-livres",
+        "programas-porte-produtor"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "estoque-vs-fluxo",
+        "ponto-cego-lca-recursos-livres",
+        "mdcr-sicor-bcb"
+      ],
+      "content": "# Faria et al. (2025) — *The Relationship Between Rural Credit Policy and Deforestation*\n\n* **Referência:** Faria, W. R., Silva, F. M. da, Almeida, A. N. de, & Betarelli Junior, A. A. (2025). *The relationship between rural credit policy and deforestation: evidence from Brazil*. **Environmental Economics and Policy Studies (EEPS)**, 27, 231–263.\n* **Tipo / Dados:** Estudo **econométrico correlacional** em painel (`2013–2019`, IPCA abr/2020) usando **[[mdcr-sicor-bcb|MDCR]] pecuário** + transições **Floresta → Pastagem** do MapBiomas para **5.354 municípios do Brasil** (`~718` na Amazônia Legal; `~1.095` no Cerrado + Pantanal).\n\n## Retrato Descritivo do SNCR Pecuário (`2013–2019`, Tabelas 2–3)\n* **Programas:** Sem Programa (`57,9%`), Pronaf (`20,7%`, tíquete `R$ 13,1 mil`), Pronamp (`14,9%`, `R$ 114,2 mil`), ABC (`2,0%` — não incluído nas regressões).\n* **Fontes:** Controladas (`85,0%`, tíquete `R$ 45,0 mil`) vs. **Não Controladas / Livres (`15,0%`, tíquete `R$ 230,6 mil = 5,1× maior`)**, puxadas pela **LCA (`7,51%`, tíquete `R$ 531,2 mil`)**, dispensadas de fiscalização prévia pelo MCR.\n\n## Resultados Reportados (Tabelas 6–8, sem Variável Instrumental)\n* **Brasil (RE preferido, Hausman `p=0,724`):** crédito total (`-0,024***`), investimento (`-0,013***`) e Pronaf (`-0,100***`) associam-se negativamente ao desmate pecuário; **recursos não controlados (`+0,107**`)**, **subsídio/spread (`+0,254***`)** e conversão **pasto → soja (`+1,828**`)** associam-se positivamente.\n* **Amazônia Legal (RE, `p=0,978`):** todos os termos de crédito ficam negativos — incluindo inversão anômala de `Uncontrolled resource` (**`-0,668***`**) e `Subsidy` (**`-0,316***`**).\n* **Cerrado + Pantanal (FE, `p=0,013`):** Custeio negativo (`-0,044***`), enquanto **Pronamp (`+0,394***`)** e **recursos não controlados (`+0,474***`)** aparecem fortemente positivos.\n\n## Cinco Fragilidades Metodológicas Auditadas (Por que Ler Apenas como Associação)\n1. **Endogeneidade / seleção espacial sem IV:** bancos alocam crédito formal/livre em municípios amazônicos já regularizados/consolidados, gerando o sinal negativo anômalo na Amazônia Legal (ver [[causalidade-vs-exposicao]]).\n2. **Viés mecânico de razão (*ratio bias*):** dividir crédito por `área de pastagem` contemporânea enquanto a variável dependente é $\\Delta\\text{Pastagem}$ induz correlação negativa espúria e *outliers* de até `R$ 3,35 milhões/ha`.\n3. **FE mal especificado (`Year = No`):** todas as colunas FE omitem dummies de ano e exibem `R² within = 0,000` (BR e AL), viciando o teste de Hausman em favor de RE.\n4. **Erro de 100× na leitura das elasticidades log-log (p. 250)** e omissão do tratamento de zeros no log.\n5. **Corte em `2019` sem isolar a LCA** — agenda futura explicitada pelos autores que a plataforma PICD atende com 9 anos de LCA (`2015–2023`, ver [[ponto-cego-lca-recursos-livres]]).\n\n## Ver também\n- [[mdcr-sicor-bcb]] · [[ponto-cego-lca-recursos-livres]] · [[causalidade-vs-exposicao]] · [[programas-porte-produtor]]\n",
+      "summary": "Referência: Faria, W. R., Silva, F. M. da, Almeida, A. N. de, & Betarelli Junior, A. A. (2025). The relationship between rural credit policy and deforestation: evidence from Brazil*. Environmental Economics and Policy Studies (EEPS), 27, 23…"
+    },
+    {
+      "slug": "ruggiero-pereda-pfaff-2026",
+      "title": "Ruggiero, Pereda & Pfaff (2026) — PNAS",
+      "type": "source",
+      "path": "wiki/sources/ruggiero-pereda-pfaff-2026.md",
+      "aliases": [
+        "ruggiero 2026",
+        "pfaff 2026",
+        "art 08",
+        "pnas",
+        "shift share estban",
+        "borlaug jevons"
+      ],
+      "tags": [
+        "literatura",
+        "causal",
+        "shift-share",
+        "iv",
+        "fronteiras",
+        "estban",
+        "pnas"
+      ],
+      "sources": [
+        "references/08_2026_ruggiero_et_al_when_does_higher_credit_lower_forest_area.pdf"
+      ],
+      "updated": "2026-12-10",
+      "outlinks": [
+        "estban-bcb",
+        "fronteiras-amazonicas-c1-c5",
+        "mdcr-sicor-bcb",
+        "causalidade-vs-exposicao"
+      ],
+      "backlinks": [
+        "causalidade-vs-exposicao",
+        "estoque-vs-fluxo",
+        "fronteiras-amazonicas-c1-c5",
+        "estban-bcb",
+        "angelsen-kaimowitz-1999",
+        "assuncao-et-al-2020"
+      ],
+      "content": "# Ruggiero, Pereda & Pfaff (2026) — *When Does Higher Credit Lower Forest Area?*\n\n* **Referência:** Ruggiero, P. G. C., Pereda, P. C., & Pfaff, A. (2026). *When does higher credit lower forest area? Amazon contexts change credit's impacts*. **PNAS**, 123(12), `e2516366123` (10 pp.).\n* **Tipo / Método:** Estudo **causal com heterogeneidade espacial** via **IV *Shift-Share* (Bartik) bancário** sobre [[estban-bcb|ESTBAN]] + MapBiomas Col. 6 + SIGEF/INCRA, em **452 municípios** com `>= 50%` no Bioma Amazônia (`2006–2010` baseline; `2011–2017` estimação em 1ª diferença log, `N = 3.164` obs.).\n\n## Estratégia de Identificação e Condições `C1–C5`\n* **Instrumento *Shift-Share* (Eqs. 1–4):** cruza *shares* bancários iniciais pré-choque (`2006–2010`) por setor (`verbete 163` agrícola vs. `verbete 164` pecuária) com choques exógenos de oferta bancária $\\hat{\\delta}^j_{f,t}$ estimados descontando efeitos município-ano de demanda, com FE de município + FE estado-ano (excluindo produção agropecuária por ser *bad control*).\n* **Árvore determinística (`C1–C5`, Fig. 2):** classifica os 452 municípios por cobertura nativa/expansão (`2006–2010`), área municipal (`<175k ha`) e formalização **SIGEF** (`>1%`). Ver detalhes em [[fronteiras-amazonicas-c1-c5]].\n\n## Resultados Causais Principais (Tabelas 1–3)\n* **C1 (pós-fronteira consolidada, 39 mun.):** nenhum efeito expansivo; crédito pecuário sugere redução (**`-0,122*`**, *Borlaug / forest sparing*, sensível à ponderação por área florestal).\n* **C2 (fronteira pequena, baixo SIGEF, 95 mun.):** efeito nulo em ambos os setores.\n* **C3 (fronteira de commodities formalizada, alto SIGEF, 139 mun.):** **crédito agrícola** aumenta desmatamento para lavoura (**`+0,181**`**; `F = 21,6`); crédito pecuário é nulo.\n* **C4 (fronteira ativa grande, baixo SIGEF, 136 mun.) e C5 (pré-fronteira remota `>90%` floresta, 43 mun.):** **crédito pecuário** dispara o desmatamento para pastagem em **`+0,299***`** (C4) e **`+0,492***`** (C5, `F = 42,6` — **9× maior que o OLS `+0,053***`**!); crédito agrícola é nulo.\n* **Mecanismo (Tab. 3):** agricultura desmata onde a formalização SIGEF é **alta (`+0,118**`)**; pecuária desmata onde a formalização é **baixa (`+0,206***`)** e a floresta é abundante (`+0,384***`).\n\n## Limitações e Ponte Direta com o Projeto\nO estudo **encerrou em `2017`** exatamente pela consolidação dos verbetes `163–166` da ESTBAN em ago/2017 (além de excluir o Cerrado da Amazônia Legal, cooperativas, finalidades e fontes livres, e apresentar `F < 10` em pecuária C1/C3/C4). O nosso [[mdcr-sicor-bcb|MDCR (`2013–2023`)]] supera diretamente a quebra de 2017 e abre finalidade, fonte livre/LCA e Cerrado.\n\n## Ver também\n- [[fronteiras-amazonicas-c1-c5]] · [[causalidade-vs-exposicao]] · [[estban-bcb]] · [[mdcr-sicor-bcb]]\n",
+      "summary": "Referência: Ruggiero, P. G. C., Pereda, P. C., & Pfaff, A. (2026). When does higher credit lower forest area? Amazon contexts change credit's impacts*. PNAS, 123(12), e2516366123 (10 pp.)."
+    }
+  ]
+}
