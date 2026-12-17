@@ -37,7 +37,10 @@ export const CONFIG = {
    * Substitua os placeholders entre colchetes pelas URLs finais de produção quando publicadas.
    */
   links: {
-    plataformaUrl: PUBLIC_APP_ORIGIN || "[URL_DA_PLATAFORMA]",
+    // Mantido como placeholder para renderizar o mapa nativo (<BrazilInteractiveMap />).
+    // Preencha apenas se desejar embutir uma aplicação externa via <iframe>.
+    plataformaUrl: "[URL_DA_PLATAFORMA]",
+    publicAppUrl: PUBLIC_APP_ORIGIN || "[URL_DA_PLATAFORMA]",
     githubUrl: GITHUB_URL,
     gitBranch: GIT_BRANCH,
     basesDownloadUrl: "[LINK_BASES]",

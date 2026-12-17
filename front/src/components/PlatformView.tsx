@@ -15,7 +15,17 @@ export function PlatformView({
   onBackHome,
   onOpenGuide,
 }: PlatformViewProps) {
-  const hasExternalEmbed = isConfiguredUrl(CONFIG.links.plataformaUrl)
+  const hasExternalEmbed = (() => {
+    if (!isConfiguredUrl(CONFIG.links.plataformaUrl)) return false
+    if (typeof window === "undefined") return true
+    try {
+      const target = new URL(CONFIG.links.plataformaUrl, window.location.origin)
+      // Evita loop recursivo de <iframe> caso a URL aponte para a própria SPA
+      return target.origin !== window.location.origin
+    } catch {
+      return false
+    }
+  })()
   const [iframeLoaded, setIframeLoaded] = useState(false)
   const [hasMountedMap, setHasMountedMap] = useState(isActive)
 
