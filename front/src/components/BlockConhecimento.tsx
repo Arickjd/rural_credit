@@ -38,7 +38,7 @@ interface FactSheetMeta {
   }
 }
 
-export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConhecimentoProps) {
+export function BlockConhecimento({ onBackToTop }: BlockConhecimentoProps) {
   const [wikiBundle, setWikiBundle] = useState<WikiBundle | null>(null)
   const [factSheetMeta, setFactSheetMeta] = useState<FactSheetMeta | null>(null)
   const [activeFolder, setActiveFolder] = useState<WikiPageType>("synthesis")
@@ -106,7 +106,6 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
   const fallbackDoc = CONFIG.wikiTree[fallbackIndex]
   const hasWikiUrl = isConfiguredUrl(CONFIG.links.wikiUrl)
   const hasFactSheetPdf = isConfiguredUrl(CONFIG.links.factSheetPdf)
-  const hasGuiaPdf = isConfiguredUrl(CONFIG.links.guiaPdf)
 
   return (
     <section
@@ -136,9 +135,9 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
           <div className="flex flex-col justify-between lg:border-r lg:border-rule lg:pr-10">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-emerald-deep">
-                  Síntese Executiva · LaTeX Automatizado
-                </p>
+                <h2 className="font-display text-2xl font-bold leading-tight text-forest">
+                  Fact Sheet &amp; Guia da Plataforma
+                </h2>
                 {factSheetMeta && (
                   <span className="inline-flex items-center gap-1 rounded-[2px] border border-emerald-deep/30 bg-emerald-tint px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-emerald-deep">
                     <CheckCircle2 className="size-2.5" />
@@ -146,9 +145,6 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
                   </span>
                 )}
               </div>
-              <h2 className="mt-2 font-display text-2xl font-bold leading-tight text-forest">
-                Fact Sheet &amp; Guia da Plataforma
-              </h2>
               <p className="mt-3 text-sm leading-[1.65] text-ink-muted">
                 Documento editorial atualizado automaticamente pelo pipeline de dados. Consolida os
                 achados empíricos (MDCR × ESTBAN × PRODES), Curva de Pareto, sensibilidade de
@@ -241,7 +237,7 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
               </div>
             </div>
 
-            {/* Botões diretos de download, visualização e código-fonte LaTeX */}
+            {/* Botões diretos de download e visualização */}
             <div className="mt-6 flex flex-wrap items-center gap-2.5 pt-2">
               {hasFactSheetPdf ? (
                 <>
@@ -275,47 +271,13 @@ export function BlockConhecimento({ onBackToTop, onOpenGuide }: BlockConheciment
                   <span>Fact Sheet LaTeX (GitHub)</span>
                 </a>
               )}
-
-              {hasGuiaPdf ? (
-                <a
-                  href={CONFIG.links.guiaPdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
-                  className="inline-flex items-center gap-1.5 rounded-[3px] border border-rule-strong bg-surface px-3.5 py-2.5 text-xs font-medium text-forest transition-colors duration-150 ease-editorial hover:border-forest hover:bg-paper-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
-                >
-                  <ArrowDownToLine className="size-3.5 text-emerald-deep" />
-                  <span>Guia (PDF)</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenGuide}
-                  className="inline-flex items-center gap-1.5 rounded-[3px] border border-rule-strong bg-surface px-3.5 py-2.5 text-xs font-medium text-forest transition-colors duration-150 ease-editorial hover:border-forest hover:bg-paper-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
-                >
-                  <span>Guia da Plataforma</span>
-                </button>
-              )}
-
-              <a
-                href={`${CONFIG.links.githubUrl}/tree/${CONFIG.links.gitBranch}/fact_sheet`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-1.5 py-2 font-mono text-[11px] text-ink-muted transition-colors hover:text-forest"
-              >
-                <span>LaTeX</span>
-                <ArrowUpRight className="size-3 text-emerald-deep" />
-              </a>
             </div>
           </div>
 
           {/* Coluna Direita — Base de Conhecimento (LLM-Wiki) */}
           <div className="flex flex-col justify-between border-t border-rule pt-8 lg:border-t-0 lg:pl-10 lg:pt-0">
             <div>
-              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-emerald-deep">
-                Base de Conhecimento · LLM-Wiki
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold leading-tight text-forest">
+              <h2 className="font-display text-2xl font-bold leading-tight text-forest">
                 Grafo compilado de domínio, normas e literatura
               </h2>
               <p className="mt-3 text-sm leading-[1.65] text-ink-muted">

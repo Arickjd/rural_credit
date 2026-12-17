@@ -120,14 +120,7 @@ export function BlockHero({
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Coluna Esquerda (~60% -> 7/12) */}
           <div className="flex flex-col lg:col-span-7">
-            <div className="inline-flex w-fit items-center gap-2 border border-rule bg-surface px-2.5 py-1 rounded-[2px]">
-              <span className="size-1.5 rounded-full bg-emerald" aria-hidden="true" />
-              <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-forest">
-                {CONFIG.project.eyebrow}
-              </span>
-            </div>
-
-            <h1 className="mt-6 max-w-2xl font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-forest sm:text-5xl xl:text-[3.35rem]">
+            <h1 className="max-w-2xl font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-forest sm:text-5xl xl:text-[3.35rem]">
               Crédito Rural e Desmatamento na Amazônia Legal
             </h1>
 
@@ -184,7 +177,7 @@ export function BlockHero({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted underline decoration-rule-strong underline-offset-4 transition-colors duration-150 ease-editorial hover:text-forest hover:decoration-emerald focus-visible:outline-2 focus-visible:outline-emerald"
               >
                 <FileText className="size-3.5 text-emerald-deep" />
-                <span>Guia de Utilização (PDF)</span>
+                <span>Guia de Utilização</span>
               </button>
             </div>
 
