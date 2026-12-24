@@ -340,9 +340,10 @@ def describe_postgres_schema(
     live_error: str | None = None
     recent_loads: list[dict[str, Any]] = []
 
-    if cfg.database_url:
+    target_url = cfg.database_ro_url or cfg.database_url
+    if target_url:
         try:
-            driver, handle = _open_postgres_connection(cfg.database_url)
+            driver, handle = _open_postgres_connection(target_url)
             try:
                 live_stats: dict[str, int] = {}
                 live_cols: dict[str, list[dict[str, str]]] = {}
@@ -434,7 +435,8 @@ def describe_postgres_schema(
             live_error = str(exc)
 
     return {
-        "databaseConfigured": bool(cfg.database_url),
+        "databaseConfigured": bool(target_url),
+        "usingReadOnlyRole": bool(cfg.database_ro_url),
         "liveConnected": live_connected,
         "liveError": live_error,
         "defaultSchema": cfg.database_schema,
@@ -461,7 +463,8 @@ def execute_readonly_sql(
     safe_timeout = max(1000, min(int(timeout_ms), MAX_TIMEOUT_MS))
 
     cfg = settings or DatabaseSettings.from_env()
-    if not cfg.database_url:
+    target_url = cfg.database_ro_url or cfg.database_url
+    if not target_url:
         raise DatabaseConfigurationError(
             "DATABASE_URL não configurada no ambiente. Configure DATABASE_URL apontando para o "
             "PostgreSQL publicado (ou local) para executar consultas SQL ao vivo via MCP."
@@ -470,7 +473,7 @@ def execute_readonly_sql(
     wrapped_sql = f"SELECT * FROM ({validated_sql}) AS _picd_mcp_q LIMIT {safe_limit + 1}"
     t0 = time.perf_counter()
 
-    driver, handle = _open_postgres_connection(cfg.database_url)
+    driver, handle = _open_postgres_connection(target_url)
     try:
         if driver == "psycopg":
             with handle.cursor() as cur:

@@ -49,9 +49,14 @@ def create_repository(settings: DatabaseSettings | None = None) -> RuralCreditRe
             geo_dir=cfg.geo_dir,
         )
 
-    # Modo "auto"
+    # Modo "auto": prioriza PostgreSQL quando conectado e populado; caso contrário
+    # degrada automaticamente para Parquet/JSON (ex.: primeiro deploy antes do COPY inicial).
     if cfg.database_url:
-        return PostgresRepository.from_settings(cfg)
+        pg_repo = PostgresRepository.from_settings(cfg)
+        pg_health = pg_repo.health()
+        if pg_health.ready and pg_health.details.get("populated"):
+            return pg_repo
+        pg_repo.close()
     if _parquet_available(cfg.marts_dir):
         return ParquetRepository(marts_dir=cfg.marts_dir)
     if (cfg.public_data_dir / "prodes_amazonia_legal.json").exists():
@@ -59,6 +64,8 @@ def create_repository(settings: DatabaseSettings | None = None) -> RuralCreditRe
             public_data_dir=cfg.public_data_dir,
             geo_dir=cfg.geo_dir,
         )
+    if cfg.database_url:
+        return PostgresRepository.from_settings(cfg)
 
     raise DatabaseConfigurationError(
         "Nenhuma fonte de dados disponível. Configure DATABASE_URL (PostgreSQL), "

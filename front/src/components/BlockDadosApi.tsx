@@ -142,7 +142,7 @@ export function BlockDadosApi({ onNavigateNext }: BlockDadosApiProps) {
             {/* Ações diretas dedicadas ao banco publicado */}
             <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-rule pt-5">
               <a
-                href={`${CONFIG.links.githubUrl}/blob/main/docs/modelagem_postgres.md`}
+                href={`${CONFIG.links.githubUrl}/blob/${CONFIG.links.gitBranch}/docs/modelagem_postgres.md`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-[3px] border border-forest bg-forest px-4 py-2.5 text-xs font-medium text-white transition-colors duration-150 ease-editorial hover:bg-forest-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
@@ -152,7 +152,7 @@ export function BlockDadosApi({ onNavigateNext }: BlockDadosApiProps) {
               </a>
 
               <a
-                href={`${CONFIG.links.githubUrl}/tree/main/sql`}
+                href={`${CONFIG.links.githubUrl}/tree/${CONFIG.links.gitBranch}/sql`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-[3px] border border-rule-strong bg-surface px-3.5 py-2.5 text-xs font-medium text-forest transition-colors duration-150 ease-editorial hover:border-forest hover:bg-paper-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"

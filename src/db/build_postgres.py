@@ -1202,12 +1202,26 @@ def run_build(
         if faixa_delta_pct > 0.05:
             raise ValueError(f"Divergência excessiva em fato_mdcr_faixa_uf: {faixa_delta_pct:.4f}%")
 
-        # 5. Materialized Views (`marts.*`) + ANALYZE
+        # 5. Materialized Views (`marts.*`) + ANALYZE + re-grant para role somente leitura (se existir)
         if runner is not None:
             print("[5/5] Materializando camada `marts.*` em SQL e executando ANALYZE...")
             t_mv = time.perf_counter()
             runner.execute_sql("SELECT marts.refresh_all(FALSE);")
             runner.execute_sql("ANALYZE;")
+            ro_user = os.getenv("POSTGRES_RO_USER", "picd_ro").strip()
+            if ro_user and ro_user.replace("_", "").isalnum():
+                runner.execute_sql(
+                    f"""
+                    DO $$
+                    BEGIN
+                        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{ro_user}') THEN
+                            EXECUTE format('GRANT USAGE ON SCHEMA core, marts TO %I', '{ro_user}');
+                            EXECUTE format('GRANT SELECT ON ALL TABLES IN SCHEMA core, marts TO %I', '{ro_user}');
+                        END IF;
+                    END
+                    $$;
+                    """
+                )
             n_mun_al = runner.fetch_scalar(
                 "SELECT COUNT(DISTINCT id_municipio) FROM marts.fato_prodes_municipal;"
             )

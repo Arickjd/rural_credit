@@ -1,0 +1,41 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app \
+    PORT=8000 \
+    API_WORKERS=2
+
+WORKDIR /app
+
+# Utilitário mínimo para healthcheck HTTP no Coolify
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-api.txt ./
+RUN pip install --upgrade pip && pip install -r requirements-api.txt
+
+# Código-fonte, DDL SQL, documentação/wiki e marts leves versionados (fallback e analytics)
+COPY src ./src
+COPY sql ./sql
+COPY wiki ./wiki
+COPY docs ./docs
+COPY MANUAL.md ./MANUAL.md
+COPY references/README.md ./references/README.md
+COPY data/marts ./data/marts
+COPY front/public/data ./front/public/data
+COPY front/public/geo ./front/public/geo
+
+RUN useradd --create-home --shell /bin/sh picd \
+    && chown -R picd:picd /app
+
+USER picd
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -fsS "http://127.0.0.1:${PORT}/health" || exit 1
+
+CMD ["sh", "-c", "exec uvicorn src.api.app:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${API_WORKERS:-2} --proxy-headers --forwarded-allow-ips='*'"]

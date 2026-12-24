@@ -1,0 +1,113 @@
+name: CI/CD — QA & Deploy Coolify
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - main
+      - feat/interface
+  pull_request:
+    branches:
+      - master
+      - main
+      - feat/interface
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-qa:
+    name: Backend, DB Interface, Wiki & MCP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements-api.txt"
+
+      - name: Instalar dependências de runtime e testes
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-api.txt pytest
+
+      - name: Executar suíte de testes unitários e MCP
+        run: pytest -v tests/
+
+      - name: Validar integridade da LLM-Wiki (lint)
+        run: python -m src.wiki --lint
+
+      - name: Smoke-check do servidor MCP (listagem de tools)
+        run: python -m src.mcp_server --list-tools
+
+  frontend-qa:
+    name: Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "front/package-lock.json"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Build de produção Vite
+        run: npm run build
+
+  compose-validate:
+    name: Validar Docker Compose (Coolify)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxe do docker-compose.yml
+        run: docker compose -f docker-compose.yml config -q
+
+  deploy-coolify:
+    name: Trigger Deploy em Produção (Coolify)
+    needs: [backend-qa, frontend-qa, compose-validate]
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar webhook de deploy do Coolify (quando configurado)
+        env:
+          COOLIFY_WEBHOOK_URL: ${{ secrets.COOLIFY_WEBHOOK_URL }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK_URL" ]; then
+            echo "COOLIFY_WEBHOOK_URL não configurado nos GitHub Secrets."
+            echo "Se o Auto Deploy via GitHub App do Coolify estiver ativo, o deploy já foi disparado automaticamente."
+            exit 0
+          fi
+
+          if [ -n "$COOLIFY_API_TOKEN" ]; then
+            curl -fsS --fail-with-body -X GET \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_WEBHOOK_URL}"
+          else
+            curl -fsS --fail-with-body -X GET "${COOLIFY_WEBHOOK_URL}"
+          fi
+          echo ""
+          echo "Deploy disparado com sucesso no Coolify."

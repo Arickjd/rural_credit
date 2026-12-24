@@ -27,6 +27,8 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+import os
+import secrets
 
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
@@ -125,6 +127,31 @@ def _build_wiki_routes(prefix: str) -> list[Route]:
     ]
 
 
+def _parse_cors_origins() -> list[str]:
+    raw = os.getenv("CORS_ORIGINS", "*").strip()
+    if not raw or raw == "*":
+        return ["*"]
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
+def _check_mcp_auth(request: Request) -> JSONResponse | None:
+    expected = os.getenv("MCP_AUTH_TOKEN", "").strip()
+    if not expected:
+        return None
+    auth_header = request.headers.get("authorization", "").strip()
+    token = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else ""
+    if not token or not secrets.compare_digest(token, expected):
+        return JSONResponse(
+            {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32001, "message": "Não autorizado. Informe Authorization: Bearer <MCP_AUTH_TOKEN>."},
+            },
+            status_code=401,
+        )
+    return None
+
+
 async def mcp_info(_: Request) -> JSONResponse:
     """Metadados de descoberta do endpoint MCP remoto (JSON-RPC 2.0 sobre HTTP)."""
     return JSONResponse(
@@ -133,14 +160,24 @@ async def mcp_info(_: Request) -> JSONResponse:
             "version": MCP_SERVER_VERSION,
             "protocolVersion": MCP_PROTOCOL_VERSION,
             "transport": "streamable-http",
+            "authRequired": bool(os.getenv("MCP_AUTH_TOKEN", "").strip()),
             "toolsCount": len(MCP_TOOLS),
             "tools": [t["name"] for t in MCP_TOOLS],
         }
     )
 
 
+async def mcp_delete(_: Request) -> Response:
+    """Encerramento de sessão Streamable HTTP MCP (stateless)."""
+    return Response(status_code=204)
+
+
 async def mcp_rpc(request: Request) -> Response:
     """Endpoint MCP remoto (JSON-RPC 2.0) compatível com requisições unitárias e em lote."""
+    auth_err = _check_mcp_auth(request)
+    if auth_err is not None:
+        return auth_err
+
     try:
         payload = await request.json()
     except Exception:
@@ -216,12 +253,15 @@ async def agent_plan(request: Request) -> JSONResponse:
 
 
 routes = [
+    Route("/health", health, methods=["GET"]),
     Route("/api/health", health, methods=["GET"]),
     Route("/api/agent/plan", agent_plan, methods=["POST"]),
     Route("/mcp", mcp_info, methods=["GET"]),
     Route("/mcp", mcp_rpc, methods=["POST"]),
+    Route("/mcp", mcp_delete, methods=["DELETE"]),
     Route("/api/mcp", mcp_info, methods=["GET"]),
     Route("/api/mcp", mcp_rpc, methods=["POST"]),
+    Route("/api/mcp", mcp_delete, methods=["DELETE"]),
     *build_data_routes("/v1"),
     *build_data_routes("/api/v1"),
     *_build_wiki_routes("/v1"),
@@ -231,9 +271,10 @@ routes = [
 middleware = [
     Middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
+        allow_origins=_parse_cors_origins(),
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept", "Authorization", "Mcp-Session-Id", "X-Requested-With"],
+        expose_headers=["Mcp-Session-Id"],
     )
 ]
 

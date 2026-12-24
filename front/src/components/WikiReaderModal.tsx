@@ -403,7 +403,7 @@ export function WikiReaderModal({ open, bundle, initialSlug, onClose }: WikiRead
               </button>
             )}
             <a
-              href={`${CONFIG.links.githubUrl}/tree/main/wiki`}
+              href={`${CONFIG.links.githubUrl}/tree/${CONFIG.links.gitBranch}/wiki`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden items-center gap-1 rounded-[2px] border border-rule bg-surface px-2.5 py-1.5 font-mono text-[10.5px] text-ink-muted transition-colors hover:border-forest hover:text-forest sm:inline-flex"

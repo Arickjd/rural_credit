@@ -3,6 +3,22 @@
  * catálogo do banco PostgreSQL publicado, endpoints de API e configuração MCP.
  */
 
+function trimTrailingSlash(url: string): string {
+  return url.trim().replace(/\/+$/, "")
+}
+
+const RUNTIME_ORIGIN =
+  typeof window !== "undefined" && window.location?.origin ? trimTrailingSlash(window.location.origin) : ""
+
+const API_ORIGIN = trimTrailingSlash(import.meta.env.VITE_API_ORIGIN ?? "")
+const PUBLIC_APP_ORIGIN = trimTrailingSlash(import.meta.env.VITE_PUBLIC_APP_URL ?? "") || RUNTIME_ORIGIN
+const PUBLIC_API_ROOT = API_ORIGIN || PUBLIC_APP_ORIGIN || "https://api.picd.dadosabertos.org"
+const API_BASE_URL = trimTrailingSlash(import.meta.env.VITE_API_BASE_URL ?? "") || `${PUBLIC_API_ROOT}/v1`
+const MCP_HTTP_URL = trimTrailingSlash(import.meta.env.VITE_MCP_HTTP_URL ?? "") || `${PUBLIC_API_ROOT}/mcp`
+const GITHUB_URL =
+  trimTrailingSlash(import.meta.env.VITE_GITHUB_URL ?? "") || "https://github.com/Arickjd/rural_credit"
+const GIT_BRANCH = (import.meta.env.VITE_GIT_BRANCH ?? "").trim() || "master"
+
 export const CONFIG = {
   project: {
     code: "PICD",
@@ -20,15 +36,20 @@ export const CONFIG = {
    * Substitua os placeholders entre colchetes pelas URLs finais de produção quando publicadas.
    */
   links: {
+    // Mantido como placeholder para renderizar o mapa nativo (<BrazilInteractiveMap />).
+    // Preencha apenas se desejar embutir uma aplicação externa via <iframe>.
     plataformaUrl: "[URL_DA_PLATAFORMA]",
-    githubUrl: "https://github.com/Arickjd/rural_credit",
+    publicAppUrl: PUBLIC_APP_ORIGIN || "[URL_DA_PLATAFORMA]",
+    githubUrl: GITHUB_URL,
+    gitBranch: GIT_BRANCH,
     basesDownloadUrl: "[LINK_BASES]",
     wikiUrl: "[URL_WIKI]",
     factSheetPdf: "/docs/fact_sheet_picd.pdf",
     factSheetMeta: "/docs/fact_sheet_meta.json",
     guiaPdf: "[LINK_GUIA_PDF]",
-    apiBaseUrl: "https://api.picd.dadosabertos.org/v1",
-    mcpHttpUrl: "https://api.picd.dadosabertos.org/mcp",
+    apiOrigin: API_ORIGIN,
+    apiBaseUrl: API_BASE_URL,
+    mcpHttpUrl: MCP_HTTP_URL,
   },
 
   /**
@@ -168,7 +189,7 @@ LIMIT 10;`,
   ],
 
   apiSnippets: {
-    curl: `curl -s "https://api.picd.dadosabertos.org/v1/exposicao" \\
+    curl: `curl -s "${API_BASE_URL}/exposicao" \\
   -G \\
   -d "ano_inicio=2014" \\
   -d "ano_fim=2023" \\
@@ -180,7 +201,7 @@ LIMIT 10;`,
     python: `import httpx
 
 resp = httpx.get(
-    "https://api.picd.dadosabertos.org/v1/exposicao",
+    "${API_BASE_URL}/exposicao",
     params={
         "ano_inicio": 2014,
         "ano_fim": 2023,
@@ -197,7 +218,7 @@ dados = resp.json()["registros"]`,
     http: `{
   "mcpServers": {
     "picd-postgres-remoto": {
-      "url": "https://api.picd.dadosabertos.org/mcp",
+      "url": "${MCP_HTTP_URL}",
       "transport": "streamable-http"
     }
   }
