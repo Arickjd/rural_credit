@@ -1,8 +1,6 @@
 # Guia de Deploy em Produção — Coolify + CI/CD Contínuo
 
-Este guia descreve como publicar toda a stack do **PICD** no **Coolify** (PostgreSQL 16 + API REST v1 + Agente IA + Servidor MCP remoto + Frontend React/Nginx) a partir do repositório `https://github.com/arickjurdan/fork_rural_credit.git` com entrega contínua a cada push.
-
-> **Nota sobre a branch de produção (temporário):** após a mudança de repositório, a branch **`feat/interface`** está sendo tratada temporariamente como branch principal (`main`). A seção [6. Como reverter para `main` depois](#6-como-reverter-para-main-depois) lista os pontos exatos para trocar quando consolidar a `main`.
+Este guia descreve como publicar toda a stack do **PICD** no **Coolify** (PostgreSQL 16 + API REST v1 + Agente IA + Servidor MCP remoto + Frontend React/Nginx) a partir do repositório `https://github.com/Arickjd/rural_credit.git` com entrega contínua a cada push na branch principal (`master`).
 
 ---
 
@@ -29,8 +27,8 @@ Com o proxy reverso no `web`, **um único domínio** (ex.: `https://picd.seudomi
 ## 2. Configuração inicial no Coolify (passo a passo)
 
 1. No painel do Coolify, vá em **Projects → + New Resource → Public/Private Repository (GitHub App)** e selecione:
-   - **Repositório:** `arickjurdan/fork_rural_credit`
-   - **Branch:** `feat/interface` *(temporariamente como `main`)*
+   - **Repositório:** `Arickjd/rural_credit`
+   - **Branch:** `master`
    - **Build Pack:** `Docker Compose`
    - **Docker Compose Location:** `/docker-compose.yml`
 
@@ -114,7 +112,7 @@ Qualquer cliente MCP compatível com **Streamable HTTP** (Antigravity, Claude De
 
 ## 5. Fluxo de desenvolvimento contínuo (Push → CI → Produção)
 
-O workflow [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) roda automaticamente a cada push ou Pull Request em `feat/interface`:
+O workflow [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) roda automaticamente a cada push ou Pull Request em `master`/`main` (e QA em `feat/interface`):
 1. **`backend-qa`**: executa toda a suíte `pytest tests/`, valida `python -m src.wiki --lint` e faz smoke-test do MCP.
 2. **`frontend-qa`**: executa `npm run typecheck` e `npm run build` no Vite.
 3. **`compose-validate`**: valida a sintaxe do `docker-compose.yml`.
@@ -127,28 +125,15 @@ O workflow [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) roda 
   2. No GitHub (`Settings → Secrets and variables → Actions`), crie os secrets:
      - `COOLIFY_WEBHOOK_URL`: URL do webhook de deploy do Coolify.
      - `COOLIFY_API_TOKEN`: token de API gerado no Coolify (*Keys & Tokens → API tokens*), se o Coolify exigir autenticação no webhook.
-  3. Fluxo diário: desenvolva features em branches (`feat/nova-feature`), abra PR para `feat/interface` (CI valida tudo) e faça merge — o Coolify atualiza produção automaticamente somente com builds verdes.
+  3. Fluxo diário: desenvolva features em branches (`feat/nova-feature`), abra PR para `master` (CI valida tudo) e faça merge — o Coolify atualiza produção automaticamente somente com builds verdes.
 
 - **Modo B — Auto Deploy nativo do Coolify (mais simples):**
-  1. Deixe **Auto Deploy** ativado no Coolify (via GitHub App) na branch `feat/interface`.
+  1. Deixe **Auto Deploy** ativado no Coolify (via GitHub App) na branch `master`.
   2. Não precisa criar `COOLIFY_WEBHOOK_URL` no GitHub (o job `deploy-coolify` encerra com aviso informativo sem falhar).
 
 ---
 
-## 6. Como reverter para `main` depois
-
-Quando o repositório for reorganizado e `main` (ou `master`) voltar a ser a branch principal de produção:
-
-1. Faça merge de `feat/interface` em `main` e defina `main` como *Default branch* no GitHub.
-2. Atualize apenas estes 3 pontos no código:
-   - `front/src/config.ts` (`GIT_BRANCH` default → `"main"`)
-   - `front/Dockerfile` e `docker-compose.yml` (`VITE_GIT_BRANCH` default → `"main"`)
-   - `.github/workflows/ci-cd.yml` (remover `feat/interface` dos gatilhos, mantendo `main`)
-3. No painel do Coolify, altere a **Branch** do recurso de `feat/interface` para `main`.
-
----
-
-## 7. Teste local da stack Docker antes de subir
+## 6. Teste local da stack Docker antes de subir
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.local.yml up --build

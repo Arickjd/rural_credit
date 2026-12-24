@@ -16,9 +16,8 @@ const PUBLIC_API_ROOT = API_ORIGIN || PUBLIC_APP_ORIGIN || "https://api.picd.dad
 const API_BASE_URL = trimTrailingSlash(import.meta.env.VITE_API_BASE_URL ?? "") || `${PUBLIC_API_ROOT}/v1`
 const MCP_HTTP_URL = trimTrailingSlash(import.meta.env.VITE_MCP_HTTP_URL ?? "") || `${PUBLIC_API_ROOT}/mcp`
 const GITHUB_URL =
-  trimTrailingSlash(import.meta.env.VITE_GITHUB_URL ?? "") || "https://github.com/arickjurdan/fork_rural_credit"
-// Temporário: trata feat/interface como branch principal até reverter para main/master
-const GIT_BRANCH = (import.meta.env.VITE_GIT_BRANCH ?? "").trim() || "feat/interface"
+  trimTrailingSlash(import.meta.env.VITE_GITHUB_URL ?? "") || "https://github.com/Arickjd/rural_credit"
+const GIT_BRANCH = (import.meta.env.VITE_GIT_BRANCH ?? "").trim() || "master"
 
 export const CONFIG = {
   project: {

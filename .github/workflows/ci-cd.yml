@@ -1,21 +1,17 @@
 name: CI/CD — QA & Deploy Coolify
 
-# Temporário: `feat/interface` está sendo tratada como branch principal (produção)
-# após a migração para o repositório `arickjurdan/fork_rural_credit`.
-# Quando reverter para `main`/`master`, basta remover `feat/interface` da lista abaixo
-# e ajustar a branch configurada no Coolify.
 on:
   workflow_dispatch:
   push:
     branches:
-      - feat/interface
-      - main
       - master
+      - main
+      - feat/interface
   pull_request:
     branches:
-      - feat/interface
-      - main
       - master
+      - main
+      - feat/interface
 
 concurrency:
   group: ci-cd-${{ github.ref }}
@@ -92,7 +88,7 @@ jobs:
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
-       (github.ref == 'refs/heads/feat/interface' || github.ref == 'refs/heads/main'))
+       (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     steps:
       - name: Disparar webhook de deploy do Coolify (quando configurado)

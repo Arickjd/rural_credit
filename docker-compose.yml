@@ -75,8 +75,8 @@ services:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
         VITE_MCP_HTTP_URL: ${VITE_MCP_HTTP_URL:-}
         VITE_PUBLIC_APP_URL: ${VITE_PUBLIC_APP_URL:-}
-        VITE_GITHUB_URL: ${VITE_GITHUB_URL:-https://github.com/arickjurdan/fork_rural_credit}
-        VITE_GIT_BRANCH: ${VITE_GIT_BRANCH:-feat/interface}
+        VITE_GITHUB_URL: ${VITE_GITHUB_URL:-https://github.com/Arickjd/rural_credit}
+        VITE_GIT_BRANCH: ${VITE_GIT_BRANCH:-master}
     restart: unless-stopped
     depends_on:
       api:

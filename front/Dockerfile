@@ -12,8 +12,8 @@ ARG VITE_API_ORIGIN=""
 ARG VITE_API_BASE_URL=""
 ARG VITE_MCP_HTTP_URL=""
 ARG VITE_PUBLIC_APP_URL=""
-ARG VITE_GITHUB_URL="https://github.com/arickjurdan/fork_rural_credit"
-ARG VITE_GIT_BRANCH="feat/interface"
+ARG VITE_GITHUB_URL="https://github.com/Arickjd/rural_credit"
+ARG VITE_GIT_BRANCH="master"
 
 ENV VITE_API_ORIGIN=${VITE_API_ORIGIN} \
     VITE_API_BASE_URL=${VITE_API_BASE_URL} \
